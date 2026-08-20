@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:app_icons/app_icons.dart';
 import '../../../../l10n/s.dart';
 import '../../../../models/topic.dart';
+import '../../../../providers/post_translation_provider.dart';
 import '../../../../utils/fluxdo_render_callbacks.dart';
 import '../../../common/smart_avatar.dart';
+import '../../inline_post_translation.dart';
 
 /// 回复列表组件
 class PostRepliesList extends StatelessWidget {
@@ -126,20 +128,33 @@ class PostRepliesList extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              IgnorePointer(
-                                // 回复预览:改用自研 FluxdoRender 只读渲染(关闭选区)
-                                child: FluxdoRenderCallbacks.generic(
-                                  heroTagNamespace:
-                                      'reply_preview_${reply.postNumber}',
-                                ).render(
-                                  cookedHtml: reply.cooked,
-                                  baseTextStyle: theme.textTheme.bodySmall
-                                      ?.copyWith(
-                                        fontSize: 13 * contentFontScale,
-                                        height: 1.4,
+                              InlinePostTranslation(
+                                key: ValueKey(
+                                  'post_reply_preview_translation_${reply.id}',
+                                ),
+                                request: PostTranslationRequest(
+                                  cacheKey:
+                                      'post:${reply.id}:v${reply.version}',
+                                  htmlParts: [reply.cooked],
+                                ),
+                                compact: true,
+                                builder: (context, translation) => IgnorePointer(
+                                  // 回复预览保持只读；翻译按钮位于 builder
+                                  // 外层，不受 IgnorePointer 影响。
+                                  child:
+                                      FluxdoRenderCallbacks.generic(
+                                        heroTagNamespace:
+                                            'reply_preview_${reply.postNumber}',
+                                      ).render(
+                                        cookedHtml: translation.html,
+                                        baseTextStyle: theme.textTheme.bodySmall
+                                            ?.copyWith(
+                                              fontSize: 13 * contentFontScale,
+                                              height: 1.4,
+                                            ),
+                                        compact: true,
+                                        selectionEnabled: false,
                                       ),
-                                  compact: true,
-                                  selectionEnabled: false,
                                 ),
                               ),
                             ],

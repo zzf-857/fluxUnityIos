@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:app_icons/app_icons.dart';
 import '../../../../l10n/s.dart';
 import '../../../../models/topic.dart';
+import '../../../../providers/post_translation_provider.dart';
 import '../../../../utils/fluxdo_render_callbacks.dart';
 import '../../../common/smart_avatar.dart';
+import '../../inline_post_translation.dart';
 
 /// 回复历史预览组件
 class PostReplyHistory extends StatelessWidget {
@@ -129,36 +131,52 @@ class PostReplyHistory extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          IgnorePointer(
-                            child: ShaderMask(
-                              shaderCallback: (rect) {
-                                return const LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [Colors.black, Colors.transparent],
-                                  stops: [0.6, 1.0],
-                                ).createShader(rect);
-                              },
-                              blendMode: BlendMode.dstIn,
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                  maxHeight: 60,
-                                ),
-                                child: SingleChildScrollView(
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  // 回复历史预览:改用自研 FluxdoRender 只读渲染(关闭选区)
-                                  child: FluxdoRenderCallbacks.generic(
-                                    heroTagNamespace:
-                                        'reply_history_${replyPost.postNumber}',
-                                  ).render(
-                                    cookedHtml: replyPost.cooked,
-                                    baseTextStyle: theme.textTheme.bodySmall
-                                        ?.copyWith(
-                                          fontSize: 13 * contentFontScale,
-                                          height: 1.4,
+                          InlinePostTranslation(
+                            key: ValueKey(
+                              'post_reply_history_translation_${replyPost.id}',
+                            ),
+                            request: PostTranslationRequest(
+                              cacheKey:
+                                  'post:${replyPost.id}:v${replyPost.version}',
+                              htmlParts: [replyPost.cooked],
+                            ),
+                            compact: true,
+                            builder: (context, translation) => IgnorePointer(
+                              // 回复历史正文继续使用原有渐隐和只读交互；翻译
+                              // 按钮在 builder 外层，因此仍可单独点击。
+                              child: ShaderMask(
+                                shaderCallback: (rect) {
+                                  return const LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [Colors.black, Colors.transparent],
+                                    stops: [0.6, 1.0],
+                                  ).createShader(rect);
+                                },
+                                blendMode: BlendMode.dstIn,
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 60,
+                                  ),
+                                  child: SingleChildScrollView(
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    child:
+                                        FluxdoRenderCallbacks.generic(
+                                          heroTagNamespace:
+                                              'reply_history_${replyPost.postNumber}',
+                                        ).render(
+                                          cookedHtml: translation.html,
+                                          baseTextStyle: theme
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                fontSize: 13 * contentFontScale,
+                                                height: 1.4,
+                                              ),
+                                          compact: true,
+                                          selectionEnabled: false,
                                         ),
-                                    compact: true,
-                                    selectionEnabled: false,
                                   ),
                                 ),
                               ),

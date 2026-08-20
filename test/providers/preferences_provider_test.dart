@@ -15,6 +15,13 @@ Future<ProviderContainer> _createContainer({
 }
 
 void main() {
+  test('AI 翻译入口默认开启', () async {
+    final container = await _createContainer();
+    addTearDown(container.dispose);
+
+    expect(container.read(preferencesProvider).aiTranslationEnabled, isTrue);
+  });
+
   test('单次返回退出默认关闭并可以持久化', () async {
     final container = await _createContainer();
     addTearDown(container.dispose);

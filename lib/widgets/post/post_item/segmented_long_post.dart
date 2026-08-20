@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 import '../../../l10n/s.dart';
 import '../../../models/topic.dart';
 import '../../../providers/preferences_provider.dart';
+import '../../../providers/post_translation_provider.dart';
 import '../../../providers/topic_session_provider.dart';
 import '../../../utils/blocked_user_filter.dart';
 import '../../../utils/frame_jank_monitor.dart';
@@ -15,6 +16,7 @@ import '../../../utils/fluxdo_render_callbacks.dart';
 import '../post_boost/boost_actions.dart';
 import '../post_boost/boost_danmaku.dart';
 import '../post_signature_block.dart';
+import '../inline_post_translation.dart';
 import 'quote_selection_helper.dart';
 import 'render_parse_cache.dart';
 import 'widgets/post_footer_section/post_footer_section.dart';
@@ -34,6 +36,10 @@ class NewEngineLongPostData {
 
   List<HtmlChunk> get chunks => parseData.chunks;
   String? get footnotesHtml => parseData.footnotesHtml;
+  late final List<String> translationHtmlParts = List<String>.unmodifiable([
+    for (final chunk in chunks) chunk.html,
+    ?footnotesHtml,
+  ]);
 
   /// 第 [index] 块的解析结果(未解析时顺序补齐前缀并缓存)。
   List<BlockNode> parsedChunkAt(int index) => parseData.parsedChunkAt(index);
@@ -207,6 +213,7 @@ class NewEngineChunkSegment extends ConsumerWidget {
   final int imageIndexOffset;
   final List<BlockNode> parsedNodes;
   final String? footnotesHtml;
+  final List<String> translationHtmlParts;
   final FluxdoRenderCallbacks callbacks;
   final void Function(String plainText, Post post)? onQuoteSelection;
 
@@ -227,6 +234,7 @@ class NewEngineChunkSegment extends ConsumerWidget {
     required this.imageIndexOffset,
     required this.parsedNodes,
     required this.footnotesHtml,
+    required this.translationHtmlParts,
     required this.callbacks,
     required this.onQuoteSelection,
     this.highlightBoostUsername,
@@ -239,55 +247,66 @@ class NewEngineChunkSegment extends ConsumerWidget {
       'chk#${post.postNumber}:$chunkIndex/'
       '${(chunk.html.length / 1000).toStringAsFixed(1)}k',
     );
-    Widget content = FluxdoRender(
-          cookedHtml: chunk.html,
-          parsedNodes: parsedNodes,
-          imageIndexOffset: imageIndexOffset,
-          footnotesHtml: footnotesHtml,
-          // 同 post 各 chunk 共享一个选区作用域 → 选区可跨 chunk。
-          selectionScopeId: post.id,
-          // chunk 文档序号 → 跨 chunk 选区按 (chunkIndex, docOrder) 逻辑序排序。
-          chunkIndex: chunkIndex,
-          // 被分块切断的单段落接缝:裁掉接缝侧外边距 → 与连续渲染无缝拼接。
-          trimTopMargin: chunk.joinsPrevious,
-          trimBottomMargin: chunk.joinsNext,
-          linkHandler: callbacks.linkHandler,
-          emojiImageBuilder: callbacks.emojiImageBuilder,
-          mentionTapHandler: callbacks.mentionTapHandler,
-          imageContentBuilder: callbacks.imageContentBuilder,
-          codeBlockHighlighter: callbacks.codeBlockHighlighter,
-          codeBlockBuilder: callbacks.codeBlockBuilder,
-          quoteAvatarBuilder: callbacks.quoteAvatarBuilder,
-          footnoteTapHandler: callbacks.footnoteTapHandler,
-          lazyVideoBuilder: callbacks.lazyVideoBuilder,
-          iframeBuilder: callbacks.iframeBuilder,
-          localDateBuilder: callbacks.localDateBuilder,
-          mathBlockBuilder: callbacks.mathBlockBuilder,
-          mathInlineBuilder: callbacks.mathInlineBuilder,
-          oneboxBuilder: callbacks.oneboxBuilder,
-          imageGridBuilder: callbacks.imageGridBuilder,
-          policyBuilder: callbacks.policyBuilder,
-          pollBuilder: callbacks.pollBuilder,
-          chatTranscriptBuilder: callbacks.chatTranscriptBuilder,
-          svgBuilder: callbacks.svgBuilder,
-          videoBuilder: callbacks.videoBuilder,
-          audioBuilder: callbacks.audioBuilder,
-          onDownloadAttachment: callbacks.onDownloadAttachment,
-          // 自研选区恒开(外层系统 SelectionArea 已拆):未登录时
-          // onQuoteRequest 为 null,toolbar 自动降级只留「复制/复制引用」。
-          selectionEnabled: true,
-          onQuoteRequest: onQuoteSelection == null
-              ? null
-              : (plainText) => onQuoteSelection!(plainText, post),
-          onCopyQuoteRequest: (plainText) =>
-              QuoteSelectionHelper.copyQuoteToClipboard(
-                selectedText: plainText,
-                post: post,
-                topicId: topicId,
-              ),
-          onCopyToast: () =>
-              ToastService.showSuccess(context.l10n.common_copiedToClipboard),
-        );
+    final translationRequest = PostTranslationRequest(
+      cacheKey: 'post:${post.id}:v${post.version}',
+      htmlParts: translationHtmlParts,
+    );
+    Widget content = InlinePostTranslation(
+      request: translationRequest,
+      partIndex: chunkIndex,
+      showAction: false,
+      builder: (context, translation) => FluxdoRender(
+        cookedHtml: translation.html,
+        parsedNodes: translation.translated ? null : parsedNodes,
+        imageIndexOffset: imageIndexOffset,
+        footnotesHtml: footnotesHtml == null
+            ? null
+            : translation.htmlParts.last,
+        // 同 post 各 chunk 共享一个选区作用域 → 选区可跨 chunk。
+        selectionScopeId: post.id,
+        // chunk 文档序号 → 跨 chunk 选区按 (chunkIndex, docOrder) 逻辑序排序。
+        chunkIndex: chunkIndex,
+        // 被分块切断的单段落接缝:裁掉接缝侧外边距 → 与连续渲染无缝拼接。
+        trimTopMargin: chunk.joinsPrevious,
+        trimBottomMargin: chunk.joinsNext,
+        linkHandler: callbacks.linkHandler,
+        emojiImageBuilder: callbacks.emojiImageBuilder,
+        mentionTapHandler: callbacks.mentionTapHandler,
+        imageContentBuilder: callbacks.imageContentBuilder,
+        codeBlockHighlighter: callbacks.codeBlockHighlighter,
+        codeBlockBuilder: callbacks.codeBlockBuilder,
+        quoteAvatarBuilder: callbacks.quoteAvatarBuilder,
+        footnoteTapHandler: callbacks.footnoteTapHandler,
+        lazyVideoBuilder: callbacks.lazyVideoBuilder,
+        iframeBuilder: callbacks.iframeBuilder,
+        localDateBuilder: callbacks.localDateBuilder,
+        mathBlockBuilder: callbacks.mathBlockBuilder,
+        mathInlineBuilder: callbacks.mathInlineBuilder,
+        oneboxBuilder: callbacks.oneboxBuilder,
+        imageGridBuilder: callbacks.imageGridBuilder,
+        policyBuilder: callbacks.policyBuilder,
+        pollBuilder: callbacks.pollBuilder,
+        chatTranscriptBuilder: callbacks.chatTranscriptBuilder,
+        svgBuilder: callbacks.svgBuilder,
+        videoBuilder: callbacks.videoBuilder,
+        audioBuilder: callbacks.audioBuilder,
+        onDownloadAttachment: callbacks.onDownloadAttachment,
+        // 自研选区恒开(外层系统 SelectionArea 已拆):未登录时
+        // onQuoteRequest 为 null,toolbar 自动降级只留「复制/复制引用」。
+        selectionEnabled: true,
+        onQuoteRequest: translation.translated || onQuoteSelection == null
+            ? null
+            : (plainText) => onQuoteSelection!(plainText, post),
+        onCopyQuoteRequest: (plainText) =>
+            QuoteSelectionHelper.copyQuoteToClipboard(
+              selectedText: plainText,
+              post: post,
+              topicId: topicId,
+            ),
+        onCopyToast: () =>
+            ToastService.showSuccess(context.l10n.common_copiedToClipboard),
+      ),
+    );
 
     // 首 chunk 弹幕层(与 PostItem 的短帖路径同一套开关判定)
     if (chunkIndex == 0) {
@@ -467,6 +486,7 @@ class LongPostFooterSegment extends ConsumerWidget {
   final bool isPmWithNonHumanUser;
   final VoidCallback? onShowPostDetail;
   final String? highlightBoostUsername;
+  final List<String> translationHtmlParts;
 
   /// OP 帖专属插槽: 仅在 postNumber == 1 时透传给 PostFooterSection
   final Widget? opTopSlot;
@@ -485,6 +505,7 @@ class LongPostFooterSegment extends ConsumerWidget {
     required this.selected,
     required this.highlight,
     this.highlightBoostUsername,
+    required this.translationHtmlParts,
     required this.topicHasAcceptedAnswer,
     this.acceptedAnswers = const [],
     required this.bottomDateSeparatorLabel,
@@ -538,6 +559,15 @@ class LongPostFooterSegment extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: InlinePostTranslationAction(
+              request: PostTranslationRequest(
+                cacheKey: 'post:${post.id}:v${post.version}',
+                htmlParts: translationHtmlParts,
+              ),
+            ),
+          ),
           if (PostSignatureBlock.shouldRender(
             ref,
             post,

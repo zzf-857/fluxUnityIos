@@ -6,6 +6,7 @@ import '../../models/nested_topic.dart';
 import '../../models/topic.dart';
 import '../../providers/nested_topic_provider.dart';
 import '../../providers/preferences_provider.dart';
+import '../../providers/post_translation_provider.dart';
 import '../../providers/selected_topic_provider.dart';
 import '../../providers/topic_session_provider.dart';
 import '../../services/toast_service.dart';
@@ -15,6 +16,7 @@ import '../../utils/fluxdo_render_callbacks.dart';
 import '../../utils/responsive.dart';
 import '../../utils/time_utils.dart';
 import '../post/post_item/quote_selection_helper.dart';
+import '../post/inline_post_translation.dart';
 import '../post/post_item/widgets/post_footer_section/post_footer_section.dart';
 import '../post/post_signature_block.dart';
 import '../post/small_action_item.dart';
@@ -593,34 +595,43 @@ class _NestedPostCardState extends ConsumerState<NestedPostCard> {
         const SizedBox(height: 4),
         // Content(自研逻辑选区,与平铺 PostItem 同链路:
         // toolbar「引用」→ onQuoteSelection,未登录/未接线自动降级只留复制)
-        Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (_) => CodeSelectionContextTracker.instance.clear(),
-          child: FluxdoRenderCallbacks.forPost(
-            post: post,
-            topicId: widget.topicId,
-          ).render(
-            cookedHtml: post.cooked,
-            baseTextStyle: theme.textTheme.bodyMedium?.copyWith(
-              height: 1.5,
-              fontSize:
-                  (theme.textTheme.bodyMedium?.fontSize ?? 14) *
-                  ref.watch(preferencesProvider).contentFontScale,
-            ),
-            selectionEnabled: true,
-            selectionScopeId: post.id,
-            onQuoteRequest: widget.onQuoteSelection == null
-                ? null
-                : (plainText) => widget.onQuoteSelection!(plainText, post),
-            onCopyQuoteRequest: (plainText) =>
-                QuoteSelectionHelper.copyQuoteToClipboard(
-                  selectedText: plainText,
+        InlinePostTranslation(
+          request: PostTranslationRequest(
+            cacheKey: 'post:${post.id}:v${post.version}',
+            htmlParts: [post.cooked],
+          ),
+          builder: (context, translation) => Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (_) => CodeSelectionContextTracker.instance.clear(),
+            child:
+                FluxdoRenderCallbacks.forPost(
                   post: post,
                   topicId: widget.topicId,
+                ).render(
+                  cookedHtml: translation.html,
+                  baseTextStyle: theme.textTheme.bodyMedium?.copyWith(
+                    height: 1.5,
+                    fontSize:
+                        (theme.textTheme.bodyMedium?.fontSize ?? 14) *
+                        ref.watch(preferencesProvider).contentFontScale,
+                  ),
+                  selectionEnabled: true,
+                  selectionScopeId: post.id,
+                  onQuoteRequest:
+                      translation.translated || widget.onQuoteSelection == null
+                      ? null
+                      : (plainText) =>
+                            widget.onQuoteSelection!(plainText, post),
+                  onCopyQuoteRequest: (plainText) =>
+                      QuoteSelectionHelper.copyQuoteToClipboard(
+                        selectedText: plainText,
+                        post: post,
+                        topicId: widget.topicId,
+                      ),
+                  onCopyToast: () => ToastService.showSuccess(
+                    context.l10n.common_copiedToClipboard,
+                  ),
                 ),
-            onCopyToast: () => ToastService.showSuccess(
-              context.l10n.common_copiedToClipboard,
-            ),
           ),
         ),
         // 用户签名

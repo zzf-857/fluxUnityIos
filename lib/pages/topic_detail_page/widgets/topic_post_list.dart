@@ -824,6 +824,7 @@ class _TopicPostListState extends State<TopicPostList> {
             scrollIndex: segments.length,
             postIndex: postIndex,
             post: post,
+            newEngineData: newEngineData!,
           ),
         );
       }
@@ -1515,6 +1516,7 @@ class _TopicPostListState extends State<TopicPostList> {
           imageIndexOffset: data.imageOffsetAt(ci),
           parsedNodes: data.parsedChunkAt(ci),
           footnotesHtml: data.footnotesHtml,
+          translationHtmlParts: data.translationHtmlParts,
           callbacks: data.callbacks,
           onQuoteSelection: onQuoteSelection,
           highlightBoostUsername: ci == 0 ? boostUsername : null,
@@ -1537,6 +1539,7 @@ class _TopicPostListState extends State<TopicPostList> {
           selected: isSelectedPost,
           highlight: highlight,
           highlightBoostUsername: boostUsername,
+          translationHtmlParts: segment.newEngineData!.translationHtmlParts,
           topicHasAcceptedAnswer: detail.hasAcceptedAnswer,
           acceptedAnswers: detail.acceptedAnswers,
           bottomDateSeparatorLabel: bottomDateSeparatorLabel,
@@ -1732,12 +1735,14 @@ class _PostRenderSegment {
     required int scrollIndex,
     required int postIndex,
     required Post post,
+    required NewEngineLongPostData newEngineData,
   }) {
     return _PostRenderSegment._(
       type: _PostRenderSegmentType.longFooter,
       scrollIndex: scrollIndex,
       postIndex: postIndex,
       post: post,
+      newEngineData: newEngineData,
     );
   }
 

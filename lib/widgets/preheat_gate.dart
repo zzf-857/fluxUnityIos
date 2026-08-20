@@ -211,11 +211,11 @@ class _PreheatLoadingState extends State<_PreheatLoading> {
                 PreheatLogo(style: widget.iconStyle, size: 108),
                 const SizedBox(height: 24),
                 Text(
-                  'FluxDO',
+                  'Unity',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
-                    letterSpacing: 1.5,
+                    letterSpacing: 0,
                   ),
                 ),
                 const SizedBox(height: 56),

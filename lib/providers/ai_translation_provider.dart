@@ -2,6 +2,7 @@ import 'package:ai_model_manager/ai_model_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../services/ai_translation_service.dart';
+import '../services/native_translation_service.dart';
 import 'ai_post_review_provider.dart';
 import 'locale_provider.dart';
 import 'preferences_provider.dart';
@@ -51,5 +52,21 @@ final aiTranslationSelectedModelProvider =
 
 final aiTranslationServiceProvider = Provider<AiTranslationService>((ref) {
   final chatService = ref.watch(aiChatServiceProvider);
-  return AiTranslationService(chatService: chatService);
+  final requestClientFactory = ref.watch(aiRequestClientFactoryProvider);
+  return AiTranslationService(
+    chatService: chatService,
+    requestClientFactory: requestClientFactory,
+  );
 });
+
+/// iOS 18+ 本地系统翻译服务。平台和系统版本错误由服务/原生层明确返回。
+final nativeTranslationServiceProvider = Provider<NativeTranslationService>(
+  (ref) => NativeTranslationService(),
+);
+
+typedef AiTranslationApiKeyLoader = Future<String?> Function(String providerId);
+
+/// 独立成 provider，便于帖子翻译控制器和测试复用安全存储中的 API Key。
+final aiTranslationApiKeyLoaderProvider = Provider<AiTranslationApiKeyLoader>(
+  (ref) => AiProviderListNotifier.getApiKey,
+);

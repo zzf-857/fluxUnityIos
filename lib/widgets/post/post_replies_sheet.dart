@@ -6,6 +6,7 @@ import '../../l10n/s.dart';
 import '../../utils/dialog_utils.dart';
 import '../../models/topic.dart';
 import '../../providers/discourse_providers.dart';
+import '../../providers/post_translation_provider.dart';
 import '../../services/app_error_handler.dart';
 import '../../services/discourse/discourse_service.dart';
 import '../../services/screen_track.dart';
@@ -18,6 +19,7 @@ import '../common/app_bottom_sheet.dart';
 import 'package:m3e_ui/m3e_ui.dart';
 import '../../utils/fluxdo_render_callbacks.dart';
 import 'post_item/quote_selection_helper.dart';
+import 'inline_post_translation.dart';
 import 'post_item/widgets/post_footer_section/post_footer_section.dart';
 import 'post_item/widgets/post_header_section.dart';
 import 'reply_sheet.dart';
@@ -492,30 +494,37 @@ class _PostRepliesSheetContentState
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-          child:
-              FluxdoRenderCallbacks.forPost(
-                post: post,
-                topicId: widget.topicId,
-              ).render(
-                cookedHtml: post.cooked,
-                baseTextStyle: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.5),
-                compact: true,
-                selectionEnabled: _isLoggedIn,
-                onQuoteRequest: _isLoggedIn
-                    ? (plainText) => _handleQuoteSelection(plainText, post)
-                    : null,
-                onCopyQuoteRequest: (plainText) =>
-                    QuoteSelectionHelper.copyQuoteToClipboard(
-                      selectedText: plainText,
-                      post: post,
-                      topicId: widget.topicId,
-                    ),
-                onCopyToast: () => ToastService.showSuccess(
-                  S.current.common_copiedToClipboard,
+          child: InlinePostTranslation(
+            request: PostTranslationRequest(
+              cacheKey: 'post:${post.id}:v${post.version}',
+              htmlParts: [post.cooked],
+            ),
+            compact: true,
+            builder: (context, translation) =>
+                FluxdoRenderCallbacks.forPost(
+                  post: post,
+                  topicId: widget.topicId,
+                ).render(
+                  cookedHtml: translation.html,
+                  baseTextStyle: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.5),
+                  compact: true,
+                  selectionEnabled: _isLoggedIn,
+                  onQuoteRequest: _isLoggedIn && !translation.translated
+                      ? (plainText) => _handleQuoteSelection(plainText, post)
+                      : null,
+                  onCopyQuoteRequest: (plainText) =>
+                      QuoteSelectionHelper.copyQuoteToClipboard(
+                        selectedText: plainText,
+                        post: post,
+                        topicId: widget.topicId,
+                      ),
+                  onCopyToast: () => ToastService.showSuccess(
+                    S.current.common_copiedToClipboard,
+                  ),
                 ),
-              ),
+          ),
         ),
         PostFooterSection(
           post: post,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app_icons/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../constants.dart';
 import '../models/user.dart';
 import '../providers/discourse_providers.dart';
 import '../providers/selected_topic_provider.dart';
@@ -34,23 +35,15 @@ import 'pending_posts_page.dart';
 import 'private_messages_page.dart';
 import 'chat/chat_list_page.dart';
 import 'invite_links_page.dart';
-import '../providers/ldc_providers.dart';
-import '../widgets/ldc_balance_card.dart';
-import '../providers/cdk_providers.dart';
-import '../widgets/cdk_balance_card.dart';
 import '../widgets/profile_stats_card.dart';
 import '../widgets/common/spotlight_overlay.dart';
 import 'profile_stats_edit_page.dart';
-import '../services/ldc_oauth_service.dart';
-import '../services/cdk_oauth_service.dart';
 import '../l10n/s.dart';
 import '../navigation/nav_action_bus.dart';
-import '../services/toast_service.dart';
 import '../utils/dialog_utils.dart';
 import '../utils/responsive.dart';
 import '../services/emoji_handler.dart';
 import '../services/log/log_writer.dart';
-import '../providers/theme_provider.dart';
 import '../widgets/layout/master_detail_layout.dart';
 
 /// 个人页面
@@ -68,11 +61,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool _showTitle = false;
   bool _isRefreshing = false;
 
-  // 余额卡片(CDK/LDC)是否已可渲染:仅在本页首次成为活跃 tab 后置 true。
-  // 避免 IndexedStack 冷启动预构建本页时,balance card 的 watch 就触发
-  // cdk/ldc user-info 请求(撞上 cdk 子域冷启动的 CF 挑战窗口)。
-  bool _balanceEverActive = false;
-
   // 统计卡片引导
   static const String _guideKey = 'profile_stats_card_guide_shown';
   final GlobalKey _statsCardKey = GlobalKey();
@@ -84,18 +72,13 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     _scrollController = ScrollController();
     _scrollController.addListener(_onScroll);
     _rightScrollController = ScrollController();
-    // 启动即为活跃 tab(如默认进入本页)时允许立即渲染;否则等首次切入。
-    _balanceEverActive = widget.isActive;
   }
 
   @override
   void didUpdateWidget(ProfilePage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // tab 切换时 isActive 变化
+    // 页面首次切入时显示统计卡片引导。
     if (widget.isActive && !oldWidget.isActive) {
-      // 首次切入本页才渲染余额卡片(触发 cdk/ldc 请求),避免冷启动预构建即请求。
-      // didUpdateWidget 后 framework 会自动 rebuild,无需 setState。
-      _balanceEverActive = true;
       if (!_guideShown) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _tryShowStatsGuide();
@@ -113,16 +96,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     if (!mounted) return;
     if (showAppBarIndicator) setState(() => _isRefreshing = true);
     try {
-      // LDC/CDK provider 现在只 watch currentUser.username，
-      // refreshSilently 不会再连带触发它们 rebuild，需要显式刷新
-      final prefs = ref.read(sharedPreferencesProvider);
-      final ldcEnabled = prefs.getBool('ldc_enabled') ?? false;
-      final cdkEnabled = prefs.getBool('cdk_enabled') ?? false;
       await Future.wait([
         ref.read(currentUserProvider.notifier).refreshSilently(force: true),
         ref.read(userSummaryProvider.notifier).refresh(),
-        if (ldcEnabled) ref.read(ldcUserInfoProvider.notifier).refresh(),
-        if (cdkEnabled) ref.read(cdkUserInfoProvider.notifier).refresh(),
       ]);
     } finally {
       if (mounted && showAppBarIndicator) {
@@ -267,44 +243,12 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
-  Future<void> _reauthorizeLdc() async {
-    final service = LdcOAuthService();
-    if (!mounted) return;
-    try {
-      final result = await service.reauthorize(context);
-      if (result && mounted) {
-        ref.read(ldcUserInfoProvider.notifier).refresh();
-        ToastService.showSuccess(S.current.profile_ldcReauthSuccess);
-      }
-    } catch (e) {
-      if (mounted) {
-        ToastService.showError(S.current.metaverse_authFailed(e.toString()));
-      }
-    }
-  }
-
-  Future<void> _reauthorizeCdk() async {
-    final service = CdkOAuthService();
-    if (!mounted) return;
-    try {
-      final result = await service.reauthorize(context);
-      if (result && mounted) {
-        ref.read(cdkUserInfoProvider.notifier).refresh();
-        ToastService.showSuccess(S.current.profile_cdkReauthSuccess);
-      }
-    } catch (e) {
-      if (mounted) {
-        ToastService.showError(S.current.metaverse_authFailed(e.toString()));
-      }
-    }
-  }
-
   Future<void> _openProfileEdit() async {
     final username = ref.read(currentUserProvider).value?.username;
     if (username != null && username.isNotEmpty) {
       await WebViewPage.open(
-        context, 
-        'https://linux.do/u/$username/preferences/account',
+        context,
+        '${AppConstants.baseUrl}/u/$username/preferences/account',
         title: context.l10n.profile_editProfile,
         injectCss: '''
           .new-user-content-wrapper {
@@ -489,8 +433,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
           else if (isLoggedIn)
             _buildStatsCardWithGuide(),
 
-          _buildBalanceCards(),
-
           if (isLoggedIn) ...[
             _buildContentCard(theme),
             const SizedBox(height: 20),
@@ -538,8 +480,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 else if (isLoggedIn)
                   _buildStatsCardWithGuide(),
 
-                _buildBalanceCards(),
-
                 if (isLoggedIn) ...[
                   _buildContentCard(theme),
                   const SizedBox(height: 24),
@@ -584,42 +524,6 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
-  /// LDC/CDK 余额卡片（共用组件）
-  Widget _buildBalanceCards() {
-    // 仅本页首次成为活跃 tab 后才渲染余额卡片;未激活时返回空,不建 Consumer、
-    // 不 watch provider,从而不触发 cdk/ldc user-info 请求。
-    if (!_balanceEverActive) return const SizedBox.shrink();
-    return Consumer(
-      builder: (context, ref, _) {
-        final prefs = ref.watch(sharedPreferencesProvider);
-        final ldcEnabled = prefs.getBool('ldc_enabled') ?? false;
-        final cdkEnabled = prefs.getBool('cdk_enabled') ?? false;
-
-        if (!ldcEnabled && !cdkEnabled) return const SizedBox.shrink();
-
-        return Column(
-          children: [
-            SegmentedCardGroup(
-              children: [
-                if (ldcEnabled)
-                  LdcBalanceCard(
-                    inline: true,
-                    onReauthorize: () => _reauthorizeLdc(),
-                  ),
-                if (cdkEnabled)
-                  CdkBalanceCard(
-                    inline: true,
-                    onReauthorize: () => _reauthorizeCdk(),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-          ],
-        );
-      },
-    );
-  }
-  
   Widget _buildError(ThemeData theme, String error) {
     return Card(
       color: theme.colorScheme.errorContainer.withValues(alpha:0.3),
@@ -642,7 +546,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ),
     );
   }
-  
+
   /// 统计卡片 + 引导触发
   Widget _buildStatsCardWithGuide() {
     return Column(

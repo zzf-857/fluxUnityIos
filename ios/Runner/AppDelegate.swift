@@ -1,5 +1,7 @@
 import Flutter
 import SafariServices
+import SwiftUI
+import Translation
 import UIKit
 import WebKit
 import workmanager_apple
@@ -21,6 +23,10 @@ import workmanager_apple
       // 媒体转码通道(音视频压缩到 4MB:AVAssetWriter 硬编,零依赖)
       MediaTranscodeHandler.shared.register(
         messenger: controller.binaryMessenger
+      )
+      AppleTranslationChannelHandler.shared.register(
+        messenger: controller.binaryMessenger,
+        parentViewController: controller
       )
       // 注册代理 CA 证书 channel（原生层 SSL challenge 拦截）
       let proxyCertChannel = FlutterMethodChannel(
@@ -740,6 +746,201 @@ import workmanager_apple
         }
       }
     }
+  }
+}
+
+// MARK: - Apple Translation
+
+/// Flutter 与 iOS 18+ Translation.framework 之间的纯文本通道。
+/// HTML 的文本节点提取和回写全部由 Dart 层负责，原生层只翻译单个 segment。
+private final class AppleTranslationChannelHandler {
+  static let shared = AppleTranslationChannelHandler()
+
+  private var channel: FlutterMethodChannel?
+
+  func register(
+    messenger: FlutterBinaryMessenger,
+    parentViewController: UIViewController
+  ) {
+    guard channel == nil else { return }
+
+    let channel = FlutterMethodChannel(
+      name: "com.lilking.unitydiscussions/apple_translation",
+      binaryMessenger: messenger
+    )
+    self.channel = channel
+
+    if #available(iOS 18.0, *) {
+      AppleTranslationCoordinator.shared.attach(to: parentViewController)
+    }
+
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "translate" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      guard #available(iOS 18.0, *) else {
+        result(
+          FlutterError(
+            code: "UNAVAILABLE",
+            message: "Apple Translation requires iOS 18.0 or later.",
+            details: ["systemVersion": UIDevice.current.systemVersion]
+          )
+        )
+        return
+      }
+      guard let arguments = call.arguments as? [String: Any],
+            let text = arguments["text"] as? String,
+            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            let targetLanguage = arguments["targetLanguage"] as? String,
+            !targetLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        result(
+          FlutterError(
+            code: "INVALID_ARGS",
+            message: "Expected non-empty text and targetLanguage strings.",
+            details: nil
+          )
+        )
+        return
+      }
+
+      AppleTranslationCoordinator.shared.enqueue(
+        text: text,
+        targetLanguage: targetLanguage,
+        result: result
+      )
+    }
+  }
+}
+
+@available(iOS 18.0, *)
+private final class AppleTranslationCoordinator: ObservableObject {
+  static let shared = AppleTranslationCoordinator()
+
+  @Published private(set) var configuration: TranslationSession.Configuration?
+
+  private struct PendingRequest {
+    let id: UUID
+    let text: String
+    let targetLanguage: String
+    let result: FlutterResult
+  }
+
+  private var queue: [PendingRequest] = []
+  private var activeRequest: PendingRequest?
+  private var performingRequestID: UUID?
+  private var hostingController: UIViewController?
+
+  func attach(to parentViewController: UIViewController) {
+    guard hostingController == nil else { return }
+
+    let controller = UIHostingController(
+      rootView: AppleTranslationHostView(coordinator: self)
+    )
+    controller.view.backgroundColor = .clear
+    controller.view.isUserInteractionEnabled = false
+    controller.view.translatesAutoresizingMaskIntoConstraints = false
+
+    parentViewController.addChild(controller)
+    parentViewController.view.insertSubview(controller.view, at: 0)
+    NSLayoutConstraint.activate([
+      controller.view.leadingAnchor.constraint(
+        equalTo: parentViewController.view.leadingAnchor
+      ),
+      controller.view.bottomAnchor.constraint(
+        equalTo: parentViewController.view.bottomAnchor
+      ),
+      controller.view.widthAnchor.constraint(equalToConstant: 1),
+      controller.view.heightAnchor.constraint(equalToConstant: 1),
+    ])
+    controller.didMove(toParent: parentViewController)
+    hostingController = controller
+  }
+
+  func enqueue(
+    text: String,
+    targetLanguage: String,
+    result: @escaping FlutterResult
+  ) {
+    queue.append(
+      PendingRequest(
+        id: UUID(),
+        text: text,
+        targetLanguage: targetLanguage,
+        result: result
+      )
+    )
+    activateNextRequestIfNeeded()
+  }
+
+  func perform(using session: TranslationSession) async {
+    guard let request = activeRequest,
+          performingRequestID != request.id else { return }
+    performingRequestID = request.id
+
+    do {
+      let response = try await session.translate(request.text)
+      let payload: [String: Any] = [
+        "translatedText": response.targetText,
+        "sourceLanguage": response.sourceLanguage.minimalIdentifier,
+        "targetLanguage": response.targetLanguage.minimalIdentifier,
+        "alreadyTargetLanguage": response.sourceLanguage.isEquivalent(
+          to: response.targetLanguage
+        ),
+      ]
+      DispatchQueue.main.async { [weak self] in
+        self?.finish(requestID: request.id, value: payload)
+      }
+    } catch {
+      let flutterError = FlutterError(
+        code: "TRANSLATION_FAILED",
+        message: error.localizedDescription,
+        details: String(reflecting: error)
+      )
+      DispatchQueue.main.async { [weak self] in
+        self?.finish(requestID: request.id, value: flutterError)
+      }
+    }
+  }
+
+  private func activateNextRequestIfNeeded() {
+    guard activeRequest == nil, !queue.isEmpty else { return }
+    let request = queue.removeFirst()
+    activeRequest = request
+
+    let target = Locale.Language(identifier: request.targetLanguage)
+    if var current = configuration, current.target == target {
+      current.invalidate()
+      configuration = current
+    } else {
+      configuration = TranslationSession.Configuration(
+        source: nil,
+        target: target
+      )
+    }
+  }
+
+  private func finish(requestID: UUID, value: Any) {
+    guard activeRequest?.id == requestID else { return }
+    let result = activeRequest?.result
+    activeRequest = nil
+    performingRequestID = nil
+    result?(value)
+    activateNextRequestIfNeeded()
+  }
+}
+
+@available(iOS 18.0, *)
+private struct AppleTranslationHostView: View {
+  @ObservedObject var coordinator: AppleTranslationCoordinator
+
+  var body: some View {
+    Color.clear
+      .frame(width: 1, height: 1)
+      .accessibilityHidden(true)
+      .translationTask(coordinator.configuration) { session in
+        await coordinator.perform(using: session)
+      }
   }
 }
 

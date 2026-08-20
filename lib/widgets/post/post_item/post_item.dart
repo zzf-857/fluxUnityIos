@@ -5,6 +5,7 @@ import 'package:fluxdo_render/fluxdo_render.dart';
 import '../../../models/topic.dart';
 import '../../../l10n/s.dart';
 import '../../../providers/preferences_provider.dart';
+import '../../../providers/post_translation_provider.dart';
 import '../../../providers/topic_session_provider.dart';
 import '../../../services/toast_service.dart';
 import '../../../utils/blocked_user_filter.dart';
@@ -15,6 +16,7 @@ import '../../common/perf_span_box.dart';
 import '../post_boost/boost_actions.dart';
 import '../post_boost/boost_danmaku.dart';
 import '../post_signature_block.dart';
+import '../inline_post_translation.dart';
 import '../small_action_item.dart';
 import '../../topic/assign_sheet.dart';
 import 'quote_selection_helper.dart';
@@ -242,6 +244,7 @@ class _PostItemState extends ConsumerState<PostItem> {
     const danmakuTrackHeight = 36.0;
 
     final isModeratorAction = post.postType == PostTypes.moderatorAction;
+    final data = _newEngineDataFor(post);
     // PerfSpanBox:整帖子树的 layout/paint 账单(lay:post#N / pnt:post#N),
     // 与上面 noteBuild 的在场名单互补(监控关闭零开销,纯代理盒无视觉影响)
     return PerfSpanBox(
@@ -308,19 +311,26 @@ class _PostItemState extends ConsumerState<PostItem> {
                     constraints: BoxConstraints(
                       minHeight: showDanmaku ? danmakuTrackHeight : 0,
                     ),
-                    child: Listener(
-                      behavior: HitTestBehavior.translucent,
-                      onPointerDown: (_) =>
-                          CodeSelectionContextTracker.instance.clear(),
-                      child: Builder(
-                        builder: (_) {
-                          final data = _newEngineDataFor(post);
-                          // 新引擎自带自研逻辑选区(SelectionScope + 手势层 +
-                          // toolbar)。引用:toolbar 点「引用」→ onQuoteRequest
-                          // (plainText) → QuoteSelectionHelper 在原始 cooked 匹配。
-                          return data.callbacks.render(
-                            cookedHtml: data.preprocessedCooked,
-                            parsedNodes: data.parsedNodes,
+                    child: InlinePostTranslation(
+                      request: PostTranslationRequest(
+                        cacheKey: 'post:${post.id}:v${post.version}',
+                        htmlParts: [data.preprocessedCooked],
+                      ),
+                      showAction: false,
+                      builder: (context, translation) {
+                        return Listener(
+                          behavior: HitTestBehavior.translucent,
+                          onPointerDown: (_) =>
+                              CodeSelectionContextTracker.instance.clear(),
+                          child: data.callbacks.render(
+                            cookedHtml: translation.translated
+                                ? translation.html
+                                : data.preprocessedCooked,
+                            // 译文 HTML 不能复用原文 AST，否则 renderer 仍会
+                            // 显示原文；传 null 让渲染层解析当前译文。
+                            parsedNodes: translation.translated
+                                ? null
+                                : data.parsedNodes,
                             // 正文字号经 baseTextStyle 注入 contentFontScale
                             // (此前新引擎分支未接入,顺带修复)。
                             baseTextStyle: theme.textTheme.bodyMedium?.copyWith(
@@ -335,10 +345,13 @@ class _PostItemState extends ConsumerState<PostItem> {
                             // 未登录时 onQuoteRequest 为 null,toolbar 自动
                             // 降级只留「复制/复制引用」。
                             selectionEnabled: true,
-                            onQuoteRequest: widget.onQuoteSelection == null
+                            // 译文无法在原 cooked 中定位引用片段，译文态只保留
+                            // 复制能力，切回原文后恢复引用。
+                            onQuoteRequest: translation.translated ||
+                                    widget.onQuoteSelection == null
                                 ? null
                                 : (plainText) =>
-                                      widget.onQuoteSelection!(plainText, post),
+                                    widget.onQuoteSelection!(plainText, post),
                             onCopyQuoteRequest: (plainText) =>
                                 QuoteSelectionHelper.copyQuoteToClipboard(
                                   selectedText: plainText,
@@ -348,9 +361,9 @@ class _PostItemState extends ConsumerState<PostItem> {
                             onCopyToast: () => ToastService.showSuccess(
                               context.l10n.common_copiedToClipboard,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      },
                     ),
                   ),
                   if (showDanmaku)
@@ -378,6 +391,20 @@ class _PostItemState extends ConsumerState<PostItem> {
               ),
               ),
             ),
+            if (!post.isDeleted &&
+                !post.cookedHidden &&
+                post.cooked.trim().isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(
+                  left: widget.isPostVotingTopic ? 48 : 0,
+                ),
+                child: InlinePostTranslationAction(
+                  request: PostTranslationRequest(
+                    cacheKey: 'post:${post.id}:v${post.version}',
+                    htmlParts: [data.preprocessedCooked],
+                  ),
+                ),
+              ),
             // 帖子级指定标签("已指定给 X"):正文下方、签名上方,
             // 跟官方 Web 端位置一致。点开是编辑/取消的小菜单。
             if (widget.assignmentInfo != null)

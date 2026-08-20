@@ -173,10 +173,10 @@ class AppPreferences {
   /// 发帖前 AI 审核使用的模型 key（providerId:modelId）
   final String? aiPostReviewModelKey;
 
-  /// AI 翻译功能开关。关闭时帖子菜单不显示翻译入口。
+  /// 帖子翻译功能开关。关闭时正文附近不显示本地/AI 翻译入口。
   final bool aiTranslationEnabled;
 
-  /// AI 翻译目标语言。null 表示跟随应用语言。
+  /// 帖子翻译目标语言。null 表示跟随应用语言。
   final String? aiTranslationTargetLanguage;
 
   /// AI 翻译使用的模型 key（providerId:modelId）。
@@ -285,7 +285,7 @@ class AppPreferences {
     this.composerLiveRender = false,
     this.aiPostReviewEnabled = false,
     this.aiPostReviewModelKey,
-    this.aiTranslationEnabled = false,
+    this.aiTranslationEnabled = true,
     this.aiTranslationTargetLanguage,
     this.aiTranslationModelKey,
     this.hcaptchaCreateEndpoint,
@@ -401,8 +401,7 @@ class AppPreferences {
       aiPostReviewModelKey: identical(aiPostReviewModelKey, _unset)
           ? this.aiPostReviewModelKey
           : aiPostReviewModelKey as String?,
-      aiTranslationEnabled:
-          aiTranslationEnabled ?? this.aiTranslationEnabled,
+      aiTranslationEnabled: aiTranslationEnabled ?? this.aiTranslationEnabled,
       aiTranslationTargetLanguage:
           identical(aiTranslationTargetLanguage, _unset)
           ? this.aiTranslationTargetLanguage
@@ -547,8 +546,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
               _prefs.getStringList(_blockedUsernamesKey) ?? const [],
           crashlytics: _prefs.getBool(_crashlyticsKey) ?? true,
           portraitLock: _prefs.getBool(_portraitLockKey) ?? false,
-          fullscreenSwipeBack:
-              _prefs.getBool(_fullscreenSwipeBackKey) ?? false,
+          fullscreenSwipeBack: _prefs.getBool(_fullscreenSwipeBackKey) ?? false,
           exitOnSingleBack: _prefs.getBool(_exitOnSingleBackKey) ?? false,
           hideBarOnScroll: _prefs.getBool(_hideBarOnScrollKey) ?? true,
           clearCacheOnExit: _prefs.getBool(_clearCacheOnExitKey) ?? false,
@@ -562,7 +560,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
           aiPostReviewEnabled: _prefs.getBool(_aiPostReviewEnabledKey) ?? false,
           aiPostReviewModelKey: _prefs.getString(_aiPostReviewModelPrefKey),
           aiTranslationEnabled:
-              _prefs.getBool(_aiTranslationEnabledKey) ?? false,
+              _prefs.getBool(_aiTranslationEnabledKey) ?? true,
           aiTranslationTargetLanguage: _prefs.getString(
             _aiTranslationTargetLanguageKey,
           ),
@@ -573,8 +571,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
           adaptiveSignatureFrameRate:
               _prefs.getBool(_adaptiveSignatureFrameRateKey) ?? true,
           boostDanmaku: _prefs.getBool(_boostDanmakuKey) ?? false,
-          showSuggestedTopics:
-              _prefs.getBool(_showSuggestedTopicsKey) ?? true,
+          showSuggestedTopics: _prefs.getBool(_showSuggestedTopicsKey) ?? true,
           defaultNestedView: _prefs.getBool(_defaultNestedViewKey) ?? false,
           nestedLineStyle: NestedLineStyle.fromString(
             _prefs.getString(_nestedLineStyleKey),

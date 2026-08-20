@@ -14,17 +14,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:app_icons/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:markdown/markdown.dart' as markdown;
 
 import '../../../../l10n/s.dart';
 import '../../../../models/topic.dart';
 import '../../../../providers/discourse_providers.dart';
+import '../../../../providers/post_translation_provider.dart';
 import '../../../../services/app_error_handler.dart';
 import '../../../../services/discourse/discourse_service.dart';
 import '../../../../services/preloaded_data_service.dart';
 import '../../../../services/toast_service.dart';
+import '../../../../utils/fluxdo_render_callbacks.dart';
 import '../../../../utils/platform_utils.dart';
 import '../../../../utils/time_utils.dart';
 import '../../../common/emoji_text.dart';
+import '../../inline_post_translation.dart';
 import '../post_voting_comment_sheet.dart';
 
 class PostVotingCommentsView extends ConsumerStatefulWidget {
@@ -65,15 +69,16 @@ class _PostVotingCommentsViewState
   final FocusNode _composerFocus = FocusNode();
 
   /// 评论字数上限:站点 post_voting_comment_max_raw_length,缺省 600
-  late final int _maxLength = (PreloadedDataService()
-              .siteSettingsSync?['post_voting_comment_max_raw_length']
-          as num?)
+  late final int _maxLength =
+      (PreloadedDataService()
+                  .siteSettingsSync?['post_voting_comment_max_raw_length']
+              as num?)
           ?.toInt() ??
       600;
 
   /// 评论最短长度:站点 min_post_length,缺省 1
-  late final int _minLength = (PreloadedDataService()
-              .siteSettingsSync?['min_post_length'] as num?)
+  late final int _minLength =
+      (PreloadedDataService().siteSettingsSync?['min_post_length'] as num?)
           ?.toInt() ??
       1;
 
@@ -212,6 +217,12 @@ class _PostVotingCommentsViewState
     final displayName = (comment.name?.trim().isNotEmpty == true)
         ? comment.name!
         : comment.username;
+    final cooked = comment.cooked.trim().isNotEmpty
+        ? comment.cooked
+        : markdown.markdownToHtml(
+            comment.raw,
+            extensionSet: markdown.ExtensionSet.gitHubWeb,
+          );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -254,38 +265,92 @@ class _PostVotingCommentsViewState
           // 正文经 buildEmojiSpans 把 :smile: 类 shortcode 渲染成表情图
           // (评论 cook 白名单含 emoji,输入端弹层同款工具)。
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  ...EmojiText.buildEmojiSpans(
-                    context,
-                    comment.raw,
-                    theme.textTheme.bodySmall,
-                  ),
-                  TextSpan(
-                    text: '  –  ',
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                  ),
-                  TextSpan(
-                    text: displayName,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (comment.createdAt != null)
-                    TextSpan(
-                      text:
-                          '  ${TimeUtils.formatRelativeTime(comment.createdAt!)}',
-                      style: theme.textTheme.labelSmall?.copyWith(color: muted),
-                    ),
-                ],
+            child: InlinePostTranslation(
+              key: ValueKey('post_voting_translation_${comment.id}'),
+              request: PostTranslationRequest(
+                cacheKey: 'post-voting-comment:${comment.id}',
+                htmlParts: [cooked],
+              ),
+              compact: true,
+              builder: (context, translation) => SizedBox(
+                width: double.infinity,
+                child: translation.translated
+                    ? Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          FluxdoRenderCallbacks.generic(
+                            heroTagNamespace:
+                                'post_voting_comment_${comment.id}',
+                          ).render(
+                            cookedHtml: translation.html,
+                            baseTextStyle: theme.textTheme.bodySmall,
+                            compact: true,
+                            selectionEnabled: false,
+                            trimTopMargin: true,
+                            trimBottomMargin: true,
+                            shrinkWrapWidth: true,
+                          ),
+                          Text.rich(
+                            TextSpan(
+                              children: _commentAttributionSpans(
+                                theme,
+                                muted,
+                                displayName,
+                                comment.createdAt,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text.rich(
+                        TextSpan(
+                          children: [
+                            ...EmojiText.buildEmojiSpans(
+                              context,
+                              comment.raw,
+                              theme.textTheme.bodySmall,
+                            ),
+                            ..._commentAttributionSpans(
+                              theme,
+                              muted,
+                              displayName,
+                              comment.createdAt,
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  static List<InlineSpan> _commentAttributionSpans(
+    ThemeData theme,
+    Color muted,
+    String displayName,
+    DateTime? createdAt,
+  ) {
+    return [
+      TextSpan(
+        text: '  –  ',
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+      ),
+      TextSpan(
+        text: displayName,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      if (createdAt != null)
+        TextSpan(
+          text: '  ${TimeUtils.formatRelativeTime(createdAt)}',
+          style: theme.textTheme.labelSmall?.copyWith(color: muted),
+        ),
+    ];
   }
 
   /// 桌面内联 composer(官方网页形态):textarea + 字数/错误 flash +

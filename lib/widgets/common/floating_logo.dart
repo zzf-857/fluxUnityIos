@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:jovial_svg/jovial_svg.dart';
 
 /// 浮动发光 logo。
 ///
-/// `assets/logo.svg` + 呼吸式上下浮动 + 主色发光圈。用于 onboarding / 登录页。
+/// Unity 标志 + 呼吸式上下浮动 + 主色发光圈。用于引导页和登录页。
 /// [size] 控制 logo 尺寸, [glowSize] 控制发光圈尺寸。
 class FloatingLogo extends StatefulWidget {
   const FloatingLogo({super.key, this.size = 120, this.glowSize = 100});
@@ -75,12 +74,13 @@ class _FloatingLogoState extends State<FloatingLogo>
           SizedBox(
             width: widget.size,
             height: widget.size,
-            child: ScalableImageWidget.fromSISource(
-              si: ScalableImageSource.fromSvg(
-                DefaultAssetBundle.of(context),
-                'assets/logo.svg',
-                warnF: (_) {},
-              ),
+            child: Image.asset(
+              'assets/images/unity_mark.png',
+              fit: BoxFit.contain,
+              color: theme.colorScheme.onSurface,
+              colorBlendMode: BlendMode.srcIn,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
             ),
           ),
         ],

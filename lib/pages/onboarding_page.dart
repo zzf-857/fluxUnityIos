@@ -18,7 +18,8 @@ class OnboardingPage extends StatefulWidget {
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStateMixin {
+class _OnboardingPageState extends State<OnboardingPage>
+    with TickerProviderStateMixin {
   late AnimationController _entryAnimationController;
   final List<Animation<double>> _fadeAnimations = [];
   final List<Animation<Offset>> _slideAnimations = [];
@@ -39,19 +40,23 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
   void _setupEntryAnimations() {
     _entryAnimationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500), // Slightly slower for elegance
+      duration: const Duration(milliseconds: 1500), // 稍微放慢节奏，让入场更从容。
     );
 
-    // Staggered animations
+    // 各元素依次错峰入场。
     for (int i = 0; i < 5; i++) {
       final start = i * 0.12;
       final end = start + 0.6;
-      
+
       _fadeAnimations.add(
         Tween<double>(begin: 0.0, end: 1.0).animate(
           CurvedAnimation(
             parent: _entryAnimationController,
-            curve: Interval(start, end > 1.0 ? 1.0 : end, curve: Curves.easeOut),
+            curve: Interval(
+              start,
+              end > 1.0 ? 1.0 : end,
+              curve: Curves.easeOut,
+            ),
           ),
         ),
       );
@@ -60,7 +65,11 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
         Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _entryAnimationController,
-            curve: Interval(start, end > 1.0 ? 1.0 : end, curve: Curves.easeOutCubic),
+            curve: Interval(
+              start,
+              end > 1.0 ? 1.0 : end,
+              curve: Curves.easeOutCubic,
+            ),
           ),
         ),
       );
@@ -81,10 +90,10 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Ambient Background (Aurora Effect)
+          // 1. 氛围背景（极光效果）
           const AmbientBackground(),
-          
-          // 2. Content
+
+          // 2. 页面内容
           SafeArea(
             child: Stack(
               children: [
@@ -118,7 +127,7 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
 
   Widget _buildMainContent(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -126,34 +135,34 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Spacer(flex: 3),
-            
-            // Logo - Floating without background
+
+            // 无底框悬浮标志
             _AnimatedEntry(
               fadeAnimation: _fadeAnimations[0],
               slideAnimation: _slideAnimations[0],
               child: const FloatingLogo(),
             ),
-            
+
             const SizedBox(height: 48),
-            
-            // Title - Clean and Premium
+
+            // 简洁醒目的品牌标题
             _AnimatedEntry(
               fadeAnimation: _fadeAnimations[1],
               slideAnimation: _slideAnimations[1],
               child: Text(
-                'FluxDO',
+                'Unity',
                 style: theme.textTheme.displayMedium?.copyWith(
                   fontWeight: FontWeight.w900,
-                  letterSpacing: -1.5,
+                  letterSpacing: 0,
                   color: theme.colorScheme.onSurface,
                   height: 1.0,
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 16),
-            
-            // Slogan - Elegant Typography
+
+            // 品牌标语
             _AnimatedEntry(
               fadeAnimation: _fadeAnimations[2],
               slideAnimation: _slideAnimations[2],
@@ -161,39 +170,42 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
                 context.l10n.onboarding_slogan,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha:0.8),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.8,
+                  ),
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w400,
                   height: 1.5,
                 ),
               ),
             ),
-            
+
             const Spacer(flex: 4),
-            
-            // Login Button - Modern Pill Shape
+
+            // 主登录按钮
             _AnimatedEntry(
               fadeAnimation: _fadeAnimations[3],
               slideAnimation: _slideAnimations[3],
               child: FilledButton(
                 onPressed: () => _navigateToLogin(context),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 56),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                  elevation: 0,
-                  backgroundColor: theme.colorScheme.primary,
-                  foregroundColor: theme.colorScheme.onPrimary,
-                ).copyWith(
-                  shadowColor: MaterialStateProperty.all(
-                    theme.colorScheme.primary.withValues(alpha:0.4),
-                  ),
-                  elevation: MaterialStateProperty.resolveWith((states) {
-                    if (states.contains(MaterialState.pressed)) return 2;
-                    return 8; // Soft glow shadow
-                  }),
-                ),
+                style:
+                    FilledButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 56),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(28),
+                      ),
+                      elevation: 0,
+                      backgroundColor: theme.colorScheme.primary,
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ).copyWith(
+                      shadowColor: MaterialStateProperty.all(
+                        theme.colorScheme.primary.withValues(alpha: 0.4),
+                      ),
+                      elevation: MaterialStateProperty.resolveWith((states) {
+                        if (states.contains(MaterialState.pressed)) return 2;
+                        return 8; // 柔和的发光阴影
+                      }),
+                    ),
                 child: Text(
                   context.l10n.common_login,
                   style: const TextStyle(
@@ -204,10 +216,10 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 20),
-            
-            // Guest Button - Subtle
+
+            // 弱化显示的访客入口
             _AnimatedEntry(
               fadeAnimation: _fadeAnimations[4],
               slideAnimation: _slideAnimations[4],
@@ -230,7 +242,7 @@ class _OnboardingPageState extends State<OnboardingPage> with TickerProviderStat
                 ),
               ),
             ),
-            
+
             const Spacer(),
           ],
         ),
@@ -269,10 +281,7 @@ class _AnimatedEntry extends StatelessWidget {
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: fadeAnimation,
-      child: SlideTransition(
-        position: slideAnimation,
-        child: child,
-      ),
+      child: SlideTransition(position: slideAnimation, child: child),
     );
   }
 }
