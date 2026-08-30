@@ -32,7 +32,7 @@
   //
   // 危险:如果某 CDN 没返 ACAO,加了 crossorigin 反而 CORS 拒绝加载该 script,
   // 让站点比之前更糟。所以严格白名单 — 只对**已确认返 ACAO**的域生效。
-  // 当前白名单:*.ldstatic.com (linux.do 的 Discourse 静态资源 CDN,curl 验过)。
+  // 当前白名单:*.ldstatic.com (旧版 Discourse 静态资源 CDN,已验证返回 ACAO)。
   // 其他第三方 (Stripe / Google / CF turnstile) 不动 — 它们的 error 本就
   // sanitize 拿不到,我们不亏;但万一不返 ACAO 也不会破坏加载。
   var CROSS_ORIGIN_WHITELIST = /^https?:\/\/[a-z0-9-]+\.ldstatic\.com\//i;

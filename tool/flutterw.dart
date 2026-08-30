@@ -79,7 +79,7 @@ String? _firstFlutterCommand(List<String> args) {
 }
 
 String? _macOsArchFromEnv() {
-  final value = Platform.environment['FLUXDO_MACOS_ARCH']?.trim();
+  final value = Platform.environment['UNITY_DISCUSSIONS_MACOS_ARCH']?.trim();
   return (value == null || value.isEmpty) ? null : value;
 }
 

@@ -21,7 +21,7 @@ mixin _UsersMixin on _DiscourseServiceBase {
   Future<String?> getUsername() async {
     if (_username != null && _username!.isNotEmpty) return _username;
 
-    _username = await _storage.read(key: DiscourseService._usernameKey);
+    _username = await _storage.readSecret(DiscourseService._usernameKey);
     if (_username != null && _username!.isNotEmpty) return _username;
 
     try {
@@ -29,10 +29,7 @@ mixin _UsersMixin on _DiscourseServiceBase {
       final currentUser = await preloaded.getCurrentUser();
       if (currentUser != null && currentUser['username'] != null) {
         _username = currentUser['username'] as String;
-        await _storage.write(
-          key: DiscourseService._usernameKey,
-          value: _username!,
-        );
+        await _storage.writeSecret(DiscourseService._usernameKey, _username!);
         return _username;
       }
     } catch (e) {
@@ -87,10 +84,7 @@ mixin _UsersMixin on _DiscourseServiceBase {
         currentUserNotifier.value = user;
         if (user.username.isNotEmpty) {
           _username = user.username;
-          await _storage.write(
-            key: DiscourseService._usernameKey,
-            value: _username!,
-          );
+          await _storage.writeSecret(DiscourseService._usernameKey, _username!);
         }
         return user;
       }

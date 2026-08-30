@@ -13,7 +13,7 @@ set(PLUGIN_NAME "flutter_inappwebview_linux_plugin")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-option(FLUXDO_FORCE_WPE_FDO "Force the legacy WPEBackend-FDO backend" OFF)
+option(UNITY_DISCUSSIONS_FORCE_WPE_FDO "Force the legacy WPEBackend-FDO backend" OFF)
 
 # nlohmann/json version for JSON parsing
 set(NLOHMANN_JSON_VERSION "3.11.3")
@@ -71,11 +71,11 @@ endif()
 pkg_check_modules(WPE_PLATFORM QUIET IMPORTED_TARGET wpe-platform-2.0)
 pkg_check_modules(WPE_PLATFORM_HEADLESS QUIET IMPORTED_TARGET wpe-platform-headless-2.0)
 
-if(FLUXDO_FORCE_WPE_FDO)
-  message(STATUS "flutter_inappwebview_linux: FLUXDO_FORCE_WPE_FDO=ON, skipping WPEPlatform")
+if(UNITY_DISCUSSIONS_FORCE_WPE_FDO)
+  message(STATUS "flutter_inappwebview_linux: UNITY_DISCUSSIONS_FORCE_WPE_FDO=ON, skipping WPEPlatform")
 endif()
 
-if(NOT FLUXDO_FORCE_WPE_FDO AND WPE_PLATFORM_FOUND AND WPE_PLATFORM_HEADLESS_FOUND)
+if(NOT UNITY_DISCUSSIONS_FORCE_WPE_FDO AND WPE_PLATFORM_FOUND AND WPE_PLATFORM_HEADLESS_FOUND)
   # Additional check: verify that WebKit was actually built WITH WPEPlatform support
   # The pkg-config file may exist but WebKit headers may not have the required functions
   # This happens when WPE WebKit is rebuilt without WPEPlatform support

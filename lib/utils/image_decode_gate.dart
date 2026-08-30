@@ -48,7 +48,7 @@ import 'perf_pipeline_probe.dart';
 ///
 /// ## 覆盖面
 ///
-/// [FluxdoWidgetsBinding] 覆写 `instantiateImageCodecWithSize`,凡走
+/// [UnityDiscussionsWidgetsBinding] 覆写 `instantiateImageCodecWithSize`,凡走
 /// 框架标准解码回调的图(正文 LazyImage/ResizeImage、头像 CNI、emoji、
 /// 一切 NetworkImage/FileImage/MemoryImage)统一分档,零调用方改动。
 /// 自带解码管线的 provider(AVIF/贴纸的 Rust 解码 + 自有信号量、
@@ -224,14 +224,14 @@ class GatedImageCodec implements ui.Codec {
 /// 应用级 binding:接管框架标准图片解码入口,给所有标准路径的图
 /// 套上 [ImageDecodeGate];并混入 [PerfPipelineProbe] 提供 UI 相位
 /// 拆分、[FrameSchedulerProbe] 提供帧调度归因(监控关闭时零成本)。
-/// 必须在 main() 里以 `FluxdoWidgetsBinding.ensureInitialized()` 替代
+/// 必须在 main() 里以 `UnityDiscussionsWidgetsBinding.ensureInitialized()` 替代
 /// `WidgetsFlutterBinding.ensureInitialized()`。
-class FluxdoWidgetsBinding extends WidgetsFlutterBinding
+class UnityDiscussionsWidgetsBinding extends WidgetsFlutterBinding
     with PerfPipelineProbe, FrameSchedulerProbe {
-  static FluxdoWidgetsBinding? _instance;
+  static UnityDiscussionsWidgetsBinding? _instance;
 
-  static FluxdoWidgetsBinding ensureInitialized() =>
-      _instance ??= FluxdoWidgetsBinding();
+  static UnityDiscussionsWidgetsBinding ensureInitialized() =>
+      _instance ??= UnityDiscussionsWidgetsBinding();
 
   @override
   Future<ui.Codec> instantiateImageCodecWithSize(

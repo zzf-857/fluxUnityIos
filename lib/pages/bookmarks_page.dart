@@ -68,13 +68,21 @@ class _BookmarksPageState extends ConsumerState<BookmarksPage> {
 
   /// 桌面端 Esc 退出书签页(maybePop 会依次经过 PopScope:搜索模式先退
   /// 搜索、手机工作区先回书签标签,最后才真正 pop 路由)。
-  late final ShortcutScopeBinding _shortcutScopeBinding = ShortcutScopeBinding(
-    ref: ref,
-    scope: ShortcutScope.context,
-    // 底栏 tab 形态挂在 IndexedStack 里:不活跃时注册失效,否则截胡
-    // 其他 tab 的 ESC(共享根路由,路由过滤分不出活跃 tab)。
-    enabled: () => widget.isActive,
-  );
+  ///
+  /// 仅桌面端在 initState 的 post-frame 里创建。**dispose 不能碰它的
+  /// getter**:`late final` 未初始化时读取会当场构造,而构造要 `ref.read`,
+  /// 此刻 element 已 unmount → riverpod 抛「Using ref when a widget is
+  /// about to or has been unmounted」。故用 [_shortcutBindingOrNull] 判空。
+  ShortcutScopeBinding? _shortcutBindingOrNull;
+
+  ShortcutScopeBinding get _shortcutScopeBinding =>
+      _shortcutBindingOrNull ??= ShortcutScopeBinding(
+        ref: ref,
+        scope: ShortcutScope.context,
+        // 底栏 tab 形态挂在 IndexedStack 里:不活跃时注册失效,否则截胡
+        // 其他 tab 的 ESC(共享根路由,路由过滤分不出活跃 tab)。
+        enabled: () => widget.isActive,
+      );
 
   @override
   void initState() {
@@ -112,7 +120,8 @@ class _BookmarksPageState extends ConsumerState<BookmarksPage> {
 
   @override
   void dispose() {
-    _shortcutScopeBinding.disposeDeferred();
+    // 未创建过就没什么要注销的;走 getter 会在 unmount 后触发 ref.read
+    _shortcutBindingOrNull?.disposeDeferred();
     _setMobileBottomBarHidden(false);
     _scrollController.dispose();
     Future.microtask(_searchNotifier.exitSearchMode);

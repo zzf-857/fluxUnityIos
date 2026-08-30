@@ -24,11 +24,11 @@ import 'storage/resilient_secure_storage.dart';
 /// - payload/OTP 均为 RSA PKCS1 公钥加密 + Base64(user_api_keys_controller#one_time_password)
 /// - OTP 是 Redis 一次性兑换券,10 分钟 TTL,POST 兑换即焚(session_controller#one_time_password)
 /// - 带 User-Api-Key 头的 POST 豁免 CSRF(application_controller#handle_unverified_request)
-/// - scopes 只申请 one_time_password:linux.do 的 allow_user_api_key_scopes 收窄过,
+/// - scopes 只申请 one_time_password:目标站点可能收窄 allow_user_api_key_scopes,
 ///   不含 write,带 write 会因 allowed_scopes.superset? 失败报 generic_error。
 ///   代价:one_time_password scope 的 RouteMatcher 为空,带此 key 的 User-Api-Key
 ///   请求会被 ensure_allowed! 拒(仅能授权时随 create 返回一枚一次性 OTP),
-///   故 POST /user-api-key/otp 的长期自愈在 linux.do 现配置下不可用——授权登录
+///   故 POST /user-api-key/otp 的长期自愈可能不可用，授权登录
 ///   本身不受影响。selfHeal/requestOtp 对开了 write 的站点仍有效,403 时静默降级。
 /// - **用完即焚**:兑换 `_t` 与 key 存活完全解耦(session#one_time_password 只查
 ///   Redis),且零 scope key 也能自我吊销(allow? 的 is_revoke_self_request? 豁免)。
@@ -45,6 +45,7 @@ class UserApiKeyService {
   static const _keyPrivateKey = 'user_api_key_rsa_private';
   static const _keyApiKey = 'user_api_key_key';
   static const _keyClientId = 'user_api_key_client_id';
+
   /// 跨设备扫码专用 client_id(与浏览器授权 client 隔离)。
   /// 稳定复用,使服务端 create 时 destroy_all 只清掉上一枚分享 key。
   static const _keyQrClientId = 'user_api_key_qr_client_id';
@@ -53,7 +54,7 @@ class UserApiKeyService {
   static const _keyPendingNonce = 'user_api_key_pending_nonce';
 
   static const String authRedirect = 'discourse://auth_redirect';
-  static const String applicationName = 'FluxDO';
+  static const String applicationName = 'Unity Discussions';
   static const String scopes = 'one_time_password';
 
   /// 跨设备扫码 key 的 application_name。展示端靠它在
@@ -62,7 +63,7 @@ class UserApiKeyService {
   static const String qrApplicationName = '$applicationName QR Login';
 
   /// scopes 是否含 write(决定 key 是否值得留作 _t 自愈弹药)。
-  /// linux.do 现配置只允许 one_time_password → key 兑换后即为
+  /// 当站点只允许 one_time_password 时，key 兑换后即为
   /// 零 scope 永久凭据,纯负债,应当用完即焚。
   static bool get keyWorthKeeping =>
       scopes.split(',').map((s) => s.trim()).contains('write');
@@ -303,10 +304,15 @@ class UserApiKeyService {
         redirectUrl = response.headers.value('location');
       }
       if (redirectUrl == null || redirectUrl.isEmpty) {
-        _log('warning', 'cross_device_key_no_redirect', '创建跨设备 key 未返回 redirect_url', {
-          'statusCode': response.statusCode,
-          'hasPayload': map?['payload'] != null,
-        });
+        _log(
+          'warning',
+          'cross_device_key_no_redirect',
+          '创建跨设备 key 未返回 redirect_url',
+          {
+            'statusCode': response.statusCode,
+            'hasPayload': map?['payload'] != null,
+          },
+        );
         throw StateError('服务端未返回授权结果');
       }
 
@@ -470,13 +476,20 @@ class UserApiKeyService {
 
       final location = response.headers.value('location');
       if (location == null || location.isEmpty) {
-        _log('warning', 'otp_request_no_location',
-            'OTP 补发响应无 Location(status=${response.statusCode})');
+        _log(
+          'warning',
+          'otp_request_no_location',
+          'OTP 补发响应无 Location(status=${response.statusCode})',
+        );
         return null;
       }
       final otpParam = Uri.parse(location).queryParameters['oneTimePassword'];
       if (otpParam == null || otpParam.isEmpty) {
-        _log('warning', 'otp_request_no_otp_param', 'Location 无 oneTimePassword');
+        _log(
+          'warning',
+          'otp_request_no_otp_param',
+          'Location 无 oneTimePassword',
+        );
         return null;
       }
       final otp = await _decrypt(otpParam);
@@ -488,12 +501,15 @@ class UserApiKeyService {
       final status = e.response?.statusCode;
       // 403 = key 已撤销 / scope 不足 / 用户组不满足,key 已不可用则清除
       if (status == 403) {
-        _log('warning', 'otp_request_rejected',
-            'OTP 补发被拒(403),清除本地 key', {'statusCode': status});
+        _log('warning', 'otp_request_rejected', 'OTP 补发被拒(403),清除本地 key', {
+          'statusCode': status,
+        });
         await clearKey();
       } else {
-        _log('warning', 'otp_request_failed', 'OTP 补发请求失败',
-            {'statusCode': status, 'errorType': e.type.toString()});
+        _log('warning', 'otp_request_failed', 'OTP 补发请求失败', {
+          'statusCode': status,
+          'errorType': e.type.toString(),
+        });
       }
       return null;
     }
@@ -535,10 +551,7 @@ class UserApiKeyService {
           followRedirects: false,
           validateStatus: (status) =>
               status != null && (status < 400 || status == 302),
-          headers: {
-            'X-CSRF-Token': csrf,
-            'X-Requested-With': 'XMLHttpRequest',
-          },
+          headers: {'X-CSRF-Token': csrf, 'X-Requested-With': 'XMLHttpRequest'},
           extra: const {
             'skipCsrf': true,
             'skipAuthCheck': true,
@@ -549,16 +562,21 @@ class UserApiKeyService {
 
       // 成功路径:302 → / 且 Set-Cookie _t(由 AppCookieManager 落 jar)
       final afterToken = await _cookieJar.getTToken();
-      final ok = afterToken != null &&
+      final ok =
+          afterToken != null &&
           afterToken.isNotEmpty &&
           afterToken != beforeToken;
-      _log(ok ? 'info' : 'warning', 'otp_redeem_finished',
-          ok ? 'OTP 兑换成功,已获得新 _t' : 'OTP 兑换后未见新 _t', {
-        'statusCode': response.statusCode,
-        'hadTokenBefore': beforeToken != null && beforeToken.isNotEmpty,
-        'hasTokenAfter': afterToken != null && afterToken.isNotEmpty,
-        'tokenChanged': afterToken != beforeToken,
-      });
+      _log(
+        ok ? 'info' : 'warning',
+        'otp_redeem_finished',
+        ok ? 'OTP 兑换成功,已获得新 _t' : 'OTP 兑换后未见新 _t',
+        {
+          'statusCode': response.statusCode,
+          'hadTokenBefore': beforeToken != null && beforeToken.isNotEmpty,
+          'hasTokenAfter': afterToken != null && afterToken.isNotEmpty,
+          'tokenChanged': afterToken != beforeToken,
+        },
+      );
       return ok ? afterToken : null;
     } on DioException catch (e) {
       _log('warning', 'otp_redeem_failed', 'OTP 兑换请求失败', {

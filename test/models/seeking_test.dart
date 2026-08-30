@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/models/seeking.dart';
-import 'package:fluxdo/models/user_action.dart';
-import 'package:fluxdo/providers/seeking_provider.dart';
+import 'package:unity_discussions/models/seeking.dart';
+import 'package:unity_discussions/models/user_action.dart';
+import 'package:unity_discussions/providers/seeking_provider.dart';
 
 void main() {
   group('SeekingState', () {

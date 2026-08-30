@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/network/interceptors/redirect_interceptor.dart';
+import 'package:unity_discussions/services/network/interceptors/redirect_interceptor.dart';
 
 void main() {
   test('内部重定向绕过调度器并保留原请求计数标记', () async {
@@ -10,7 +10,7 @@ void main() {
     final requestExtras = <Map<String, dynamic>>[];
     final dio = Dio(
       BaseOptions(
-        baseUrl: 'https://linux.do',
+        baseUrl: 'https://discussions.unity.com',
         validateStatus: (status) => status != null && status < 400,
       ),
     )..httpClientAdapter = adapter;
@@ -53,7 +53,7 @@ class _RedirectOnceAdapter implements HttpClientAdapter {
         '',
         301,
         headers: {
-          'location': ['https://linux.do/final'],
+          'location': ['https://discussions.unity.com/final'],
         },
       );
     }

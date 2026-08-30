@@ -150,9 +150,11 @@ Future<void> main(List<String> args) async {
   stdout.writeln('==========================================');
   stdout.writeln('Tag: $tagName');
   stdout.writeln(
-    'GitHub Actions: https://github.com/Lingyan000/fluxdo/actions',
+    'GitHub Actions: https://github.com/zzf-857/fluxUnityIos/actions',
   );
-  stdout.writeln('Releases: https://github.com/Lingyan000/fluxdo/releases');
+  stdout.writeln(
+    'Releases: https://github.com/zzf-857/fluxUnityIos/releases',
+  );
   stdout.writeln('==========================================');
   stdout.writeln('');
   stdout.writeln(

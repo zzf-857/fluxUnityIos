@@ -319,7 +319,7 @@ void RenderSignetHandler::Register(flutter::BinaryMessenger* messenger,
                                    HWND hwnd) {
   impl_ = std::make_unique<Impl>(hwnd);
   channel_ = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-      messenger, "com.fluxdo/render_signet",
+      messenger, "com.lilking.unitydiscussions/render_signet",
       &flutter::StandardMethodCodec::GetInstance());
   channel_->SetMethodCallHandler([this](const auto& call, auto result) {
     if (call.method_name() == "install") {

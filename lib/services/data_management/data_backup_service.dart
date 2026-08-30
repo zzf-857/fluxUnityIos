@@ -35,14 +35,12 @@ class DataBackupService {
     'ai_post_review_guidelines_cache',
     'current_user_cache',
     'user_summary_cache',
-    'cdk_user_info',
-    'ldc_user_info',
     'update_', // update_cache / update_cache_time / update_etag
     'sticker_market_', // 贴纸市场缓存(真配置 base_url 在下面精确回捞)
     'bookmark_last_full_sync_',
     'blob_image_cache_last_sweep',
     // ── 会话 / 凭证(跨设备无效或有害)──
-    'linux_do_', // csrf_token / username
+    'linux_do_', // 旧版本登录态 key，迁移前也不得导出
     'cookie_',
     'auth_passive_logout_history',
     'bg_shared_session_key',
@@ -162,7 +160,9 @@ class DataBackupService {
 
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final file = File('${tempDir.path}/fluxdo_backup_$timestamp.json');
+    final file = File(
+      '${tempDir.path}/unity_discussions_backup_$timestamp.json',
+    );
     await file.writeAsString(jsonStr);
 
     return file.path;

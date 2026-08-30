@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:ai_model_manager/ai_model_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/ai_translation_service.dart';
+import 'package:unity_discussions/services/ai_translation_service.dart';
 import 'package:http/http.dart' as http;
 
 void main() {

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/models/nested_topic.dart';
-import 'package:fluxdo/models/topic.dart';
-import 'package:fluxdo/utils/blocked_user_filter.dart';
+import 'package:unity_discussions/models/nested_topic.dart';
+import 'package:unity_discussions/models/topic.dart';
+import 'package:unity_discussions/utils/blocked_user_filter.dart';
 
 void main() {
   group('BlockedUserFilter', () {

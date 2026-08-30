@@ -5,15 +5,15 @@ import 'package:devtools_extensions/devtools_extensions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vm_service/vm_service.dart';
 
-/// 封装与主 app 的 `ext.fluxdo.cookie.*` service extensions 交互。
+/// 封装与主 app 的 `ext.unity_discussions.cookie.*` service extensions 交互。
 ///
 /// 通过 [serviceManager] 调用主 isolate 的 service extension,
-/// 通过 `service.onExtensionEvent` 订阅 `fluxdo.cookie.sweepEvent`。
+/// 通过 `service.onExtensionEvent` 订阅 `unity_discussions.cookie.sweepEvent`。
 class CookieService {
   CookieService._();
   static final CookieService instance = CookieService._();
 
-  static const String _prefix = 'ext.fluxdo.cookie';
+  static const String _prefix = 'ext.unity_discussions.cookie';
 
   VmService? get _vmService => serviceManager.service;
 
@@ -76,7 +76,7 @@ class CookieService {
 
   /// 订阅主 app postEvent 推送的 SweepEvent (stream name: `Extension`)。
   ///
-  /// 过滤 `fluxdo.cookie.sweepEvent` 事件,返回 payload Map。
+  /// 过滤 `unity_discussions.cookie.sweepEvent` 事件,返回 payload Map。
   ///
   /// 注意: 调用方需先 `await ensureStreamListening()`,
   /// 否则可能错过早期事件。
@@ -84,7 +84,7 @@ class CookieService {
     final svc = _vmService;
     if (svc == null) return const Stream.empty();
     return svc.onExtensionEvent.where((event) {
-      return event.extensionKind == 'fluxdo.cookie.sweepEvent';
+      return event.extensionKind == 'unity_discussions.cookie.sweepEvent';
     }).map((event) {
       final data = event.extensionData?.data;
       if (data is Map<String, dynamic>) return data;

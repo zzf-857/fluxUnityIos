@@ -134,20 +134,19 @@ class TopicCardLayout {
   /// 也可作性能诊断口径(挂载帧该值增长 = 预热漏了)。
   static int layoutBuildCount = 0;
 
-  /// 相对时间的分钟代:全局心跳每跳一次 +1,进 stamp —— 含时间的
-  /// 排版跨分钟自动失效,下次 build 惰性重排(消灭"自绘卡时间是
-  /// 排版快照不自刷"与 widget 路径的行为差异)。渲染对象侧由
-  /// PaintedTopicCard 订阅心跳触发 rebuild,失效与重建同源同帧。
-  static int _minuteEpoch = 0;
-  static bool _clockHooked = false;
-
-  static int _currentMinuteEpoch() {
-    if (!_clockHooked) {
-      _clockHooked = true;
-      RelativeTimeClock.instance.addListener(() => _minuteEpoch++);
-    }
-    return _minuteEpoch;
-  }
+  /// 相对时间的分钟代:进 stamp —— 含时间的排版跨分钟自动失效,
+  /// 下次 build 惰性重排(消灭"自绘卡时间是排版快照不自刷"与 widget
+  /// 路径的行为差异)。渲染对象侧由 PaintedTopicCard 订阅心跳触发
+  /// rebuild,失效与重建同源同帧。
+  ///
+  /// 直接由墙钟整除得出,不订阅 [RelativeTimeClock]:纪元只是个随分钟
+  /// 递增的数,读时算即可。此前挂在心跳上的 +1 监听**无处 remove**
+  /// (静态、进程级),会让心跳 timer 永不停 —— widget 测试每个用例末尾
+  /// 检查 pending timer,该检查早于任何 tearDown,测试侧无法清理。
+  /// 心跳本身仍由 PaintedTopicCard / RelativeTimeText 按需订阅并在
+  /// dispose 时移除,不受影响。
+  static int _currentMinuteEpoch() =>
+      DateTime.now().millisecondsSinceEpoch ~/ 60000;
 
   /// 存入缓存(替换旧实例)并按需 LRU。**内容变化必产出新实例**:
   /// PaintedTopicCard 的渲染对象用 identical 判断是否重绘,若复用同一

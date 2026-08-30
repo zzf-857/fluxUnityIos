@@ -50,6 +50,7 @@ import '../app_logger.dart';
 import '../log/log_writer.dart';
 import '../network/exceptions/api_exception.dart';
 import '../storage/resilient_secure_storage.dart';
+import '../storage/secret_store.dart';
 import '../user_api_key_service.dart';
 import '../user_presence_service.dart';
 import '../../l10n/s.dart';
@@ -119,7 +120,7 @@ abstract class _DiscourseServiceBase {
   Future<void> finalizeNativeLoginSuccess(String identifier);
 }
 
-/// Linux.do API 服务
+/// Unity Discussions API 服务
 class DiscourseService extends _DiscourseServiceBase
     with
         _AuthMixin,
@@ -144,7 +145,12 @@ class DiscourseService extends _DiscourseServiceBase
         _AssignMixin,
         _ChatMixin {
   static const String baseUrl = AppConstants.baseUrl;
-  static const String _usernameKey = 'linux_do_username';
+  static const SecretKey _usernameKey = SecretKey(
+    namespace: 'auth',
+    name: 'username',
+    fallbackPolicy: SecretFallbackPolicy.memoryOnly,
+    legacyKeys: ['linux_do_username'],
+  );
   static const _summaryCacheDuration = Duration(minutes: 5);
 
   @override
@@ -252,6 +258,6 @@ class DiscourseService extends _DiscourseServiceBase
   @override
   Future<void> _loadStoredCredentials() async {
     _tToken = await _cookieJar.getTToken();
-    _username = await _storage.read(key: _usernameKey);
+    _username = await _storage.readSecret(_usernameKey);
   }
 }

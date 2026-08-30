@@ -13,10 +13,6 @@ enum ProfileStatType {
   recentTimeRead,
   bookmarkCount,
   topicsEntered,
-  // connect.linux.do 独有字段
-  topicsRepliedTo,
-  likesReceivedDays,
-  likesReceivedUsers,
 }
 
 /// 布局模式
@@ -24,8 +20,7 @@ enum StatsLayoutMode { grid, scroll }
 
 /// 数据源
 enum StatsDataSource {
-  summary,   // 全量（Summary API）
-  connect,   // 信任等级周期（connect.linux.do）
+  summary, // Discourse Summary API
 }
 
 /// 各数据源支持的统计项
@@ -41,16 +36,6 @@ const Map<StatsDataSource, Set<ProfileStatType>> supportedStatsPerSource = {
     ProfileStatType.recentTimeRead,
     ProfileStatType.bookmarkCount,
     ProfileStatType.topicsEntered,
-  },
-  StatsDataSource.connect: {
-    ProfileStatType.daysVisited,
-    ProfileStatType.postsReadCount,
-    ProfileStatType.likesReceived,
-    ProfileStatType.likesGiven,
-    ProfileStatType.topicsEntered,
-    ProfileStatType.topicsRepliedTo,
-    ProfileStatType.likesReceivedDays,
-    ProfileStatType.likesReceivedUsers,
   },
 };
 
@@ -100,27 +85,33 @@ class ProfileStatsConfig {
   };
 
   factory ProfileStatsConfig.fromJson(Map<String, dynamic> json) {
+    final enabledStats =
+        (json['enabledStats'] as List<dynamic>?)
+            ?.whereType<String>()
+            .map((name) {
+              for (final value in ProfileStatType.values) {
+                if (value.name == name) return value;
+              }
+              return null;
+            })
+            .whereType<ProfileStatType>()
+            .toSet()
+            .toList() ??
+        const [
+          ProfileStatType.daysVisited,
+          ProfileStatType.postsReadCount,
+          ProfileStatType.likesReceived,
+          ProfileStatType.postCount,
+        ];
     return ProfileStatsConfig(
-      enabledStats: (json['enabledStats'] as List<dynamic>?)
-          ?.map((e) => ProfileStatType.values.firstWhere(
-                (v) => v.name == e,
-                orElse: () => ProfileStatType.daysVisited,
-              ))
-          .toList() ?? const [
-        ProfileStatType.daysVisited,
-        ProfileStatType.postsReadCount,
-        ProfileStatType.likesReceived,
-        ProfileStatType.postCount,
-      ],
+      enabledStats: enabledStats,
       layoutMode: StatsLayoutMode.values.firstWhere(
         (v) => v.name == json['layoutMode'],
         orElse: () => StatsLayoutMode.grid,
       ),
       columnsPerRow: json['columnsPerRow'] as int? ?? 4,
-      dataSource: StatsDataSource.values.firstWhere(
-        (v) => v.name == json['dataSource'],
-        orElse: () => StatsDataSource.summary,
-      ),
+      // 旧版 `connect` 配置在 Unity 版本中迁移回标准 Summary API。
+      dataSource: StatsDataSource.summary,
     );
   }
 

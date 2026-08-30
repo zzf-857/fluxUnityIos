@@ -1,6 +1,6 @@
 import 'package:ai_model_manager/ai_model_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/ai_post_review_service.dart';
+import 'package:unity_discussions/services/ai_post_review_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -106,6 +106,12 @@ void main() {
     test('提示词明确禁止完整改写', () {
       final prompt = AiPostReviewService.buildSystemPrompt('社区准则');
 
+      expect(
+        AiPostReviewService.guidelinesUrl,
+        'https://discussions.unity.com/guidelines',
+      );
+      expect(prompt, contains('Unity Discussions 社区'));
+      expect(prompt, isNot(contains('Linux.do')));
       expect(prompt, contains('不得提供完整改写内容'));
       expect(prompt, contains('不得输出可直接复制发布的完整帖子'));
       expect(prompt, contains('只能给方向'));

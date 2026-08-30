@@ -371,7 +371,7 @@ mixin _UploadsMixin on _DiscourseServiceBase {
   /// 上传图片（uploadFile 的别名，保持向后兼容）
   Future<UploadResult> uploadImage(String filePath) => uploadFile(filePath);
 
-  /// 媒体上传的站点体积上限(linux.do 4MB;超限服务端 413)。
+  /// 媒体上传的站点体积上限（超限时服务端返回 413）。
   static const int maxMediaUploadBytes = 4 * 1024 * 1024;
 
   /// 音视频改名上传(与社区「媒体上传」脚本同 hack):站点扩展名白名单

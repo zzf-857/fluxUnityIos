@@ -18,7 +18,7 @@ import 'package:m3e_ui/m3e_ui.dart';
 /// DeepLinkService 分发到 [handleCallback]:
 /// 1. 解密 payload,校验 nonce(key 先暂存,供本流程兑换)
 /// 2. App 无登录态时,用随行 OTP 兑换 _t(纯 dio,走主 dio 的 rhttp 通道过 CF),
-///    再走 finalizeNativeLoginSuccess 完成与密码登录一致的收口(预加载 → 广播)
+///    再走 finalizeNativeLoginSuccess 完成统一登录收口(预加载 → 广播)
 /// 3. 收口后 key 用完即焚(burnAfterLoginIfUseless):scopes 无 write 时该 key
 ///    是永久零权限凭据,立即 revoke+清除;开了 write 的站点则保留作 _t 自愈
 ///
@@ -59,7 +59,7 @@ class UserApiKeyLoginFlow {
     final authorizeUrl = await UserApiKeyService().buildAuthorizeUrl();
     try {
       // Android 用 Custom Tabs(inAppBrowserView),不用 externalApplication:
-      // Chrome 对已建立 App Links 关联的域名(fluxdo 已 autoVerify linux.do)会把
+      // Chrome 对已建立 App Links 关联的域名会把
       // externalApplication 打开的链接直接弹回本 app,表现为"浏览器一闪就跳回"
       // (仅 Chrome 有此行为,换其他浏览器正常)。Custom Tabs 在 app 上下文内打开,
       // 不触发该回弹,且共享 Chrome cookie 复用浏览器登录态(OAuth 标准做法)。
@@ -94,7 +94,7 @@ class UserApiKeyLoginFlow {
       }
 
       // 已有登录态:只是补授权。scopes 含 write 才值得留 key 做自愈;
-      // 否则(linux.do 现状)立即焚毁,不留永久零权限凭据
+      // 否则立即焚毁，不留永久零权限凭据。
       final existingToken = await CookieJarService().getTToken();
       if (existingToken != null && existingToken.isNotEmpty) {
         await userApiKeyService.burnAfterLoginIfUseless(DiscourseService().dio);

@@ -60,7 +60,7 @@
 
   // ===== 3) patch document.createElement 给 script 加 crossorigin =====
   // 突破 WebKit 的 cross-origin script error sanitization。
-  // cdn*.ldstatic.com 实测已返回 Access-Control-Allow-Origin: https://linux.do，
+  // cdn*.ldstatic.com 已验证会为受支持的站点来源返回 Access-Control-Allow-Origin，
   // 给 script 加 crossorigin="anonymous" 后，window.error 能拿到完整 stack 而非
   // "(sanitized cross-origin script error)"。
   // 只 patch JS 动态 createElement 创建的 script (Ember Loader 加载主 bundle 走这条),

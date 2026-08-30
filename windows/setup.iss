@@ -1,10 +1,11 @@
-#define MyAppName "FluxDO"
-#define MyAppExeName "fluxdo.exe"
-#define MyAppPublisher "FluxDO"
-#define MyAppURL "https://github.com/lingyan000/fluxdo"
+#define MyAppName "Unity Discussions"
+#define MyAppExeName "unity_discussions.exe"
+#define MyAppPublisher "LilKing"
+#define MyAppURL "https://github.com/zzf-857/fluxUnityIos"
+#define MyAppUserModelId "com.lilking.unitydiscussions"
 
 [Setup]
-AppId={{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+AppId={{0AD3CFC0-18E4-43F2-8118-0BEAE641D112}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -15,7 +16,7 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=fluxdo-windows-x86_64-setup
+OutputBaseFilename=unity-discussions-windows-x86_64-setup
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -36,8 +37,13 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppUserModelId}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "{#MyAppUserModelId}"; Tasks: desktopicon
+
+[Registry]
+Root: HKCU; Subkey: "Software\Classes\unitydiscussions"; ValueType: string; ValueName: ""; ValueData: "URL:Unity Discussions Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\unitydiscussions"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\unitydiscussions\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

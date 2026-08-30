@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/pages/search_page.dart';
-import 'package:fluxdo/pages/settings_page.dart';
+import 'package:unity_discussions/pages/search_page.dart';
+import 'package:unity_discussions/pages/settings_page.dart';
 
 Widget _layoutProbe(Size size) {
   return MaterialApp(
@@ -20,15 +20,16 @@ Widget _layoutProbe(Size size) {
 }
 
 void main() {
-  test('搜索框标准化无协议的 L 站链接', () {
+  test('搜索框标准化无协议的 Unity Discussions 链接', () {
     expect(
-      normalizeDirectSearchLink('linux.do/t/topic/123/4'),
-      'https://linux.do/t/topic/123/4',
+      normalizeDirectSearchLink('discussions.unity.com/t/topic/123/4'),
+      'https://discussions.unity.com/t/topic/123/4',
     );
     expect(
-      normalizeDirectSearchLink('www.linux.do/u/alice'),
-      'https://www.linux.do/u/alice',
+      normalizeDirectSearchLink('discussions.unity.com/u/alice'),
+      'https://discussions.unity.com/u/alice',
     );
+    expect(normalizeDirectSearchLink('example.com/t/123'), 'example.com/t/123');
     expect(normalizeDirectSearchLink('/t/123'), '/t/123');
     expect(normalizeDirectSearchLink('普通关键词'), '普通关键词');
   });

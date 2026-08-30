@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/providers/bookmarks_reconciler.dart';
-import 'package:fluxdo/providers/bookmarks_repository.dart';
-import 'package:fluxdo/storage/bookmark_cache_dao.dart';
+import 'package:unity_discussions/providers/bookmarks_reconciler.dart';
+import 'package:unity_discussions/providers/bookmarks_repository.dart';
+import 'package:unity_discussions/storage/bookmark_cache_dao.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../storage/bookmark_hive_test_support.dart';

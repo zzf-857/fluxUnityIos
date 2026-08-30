@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/network/adapters/platform_adapter.dart';
+import 'package:unity_discussions/services/network/adapters/platform_adapter.dart';
 
 void main() {
   group('requestAllowsRhttpAdapter', () {
@@ -10,7 +10,7 @@ void main() {
     }) {
       return RequestOptions(
         path: '/latest.json',
-        baseUrl: 'https://linux.do',
+        baseUrl: 'https://discussions.unity.com',
         responseType: responseType,
         extra: extra ?? <String, dynamic>{},
       );
@@ -52,7 +52,7 @@ void main() {
     RequestOptions options(
       String path, {
       String method = 'GET',
-      String baseUrl = 'https://linux.do',
+      String baseUrl = 'https://discussions.unity.com',
       ResponseType? responseType,
       Map<String, dynamic>? headers,
     }) {
@@ -83,7 +83,7 @@ void main() {
       );
       expect(
         requestCanUseWebViewAdapter(
-          options('/api/v1/user', baseUrl: 'https://cdk.linux.do'),
+          options('/api/v1/user', baseUrl: 'https://cdk.unity.com'),
         ),
         isFalse,
       );

@@ -101,7 +101,7 @@ class DiscourseCookService {
       });
       String? initError;
       final initResult = engine.evaluate(
-        '__fluxdoCook.init(${jsonEncode(initJson)})',
+        '__unityDiscussionsCook.init(${jsonEncode(initJson)})',
         onError: (e) => initError = e,
       );
       if (initResult != 'ok') {
@@ -139,7 +139,7 @@ class DiscourseCookService {
 
     String? cookError;
     final cooked = engine.evaluate(
-      '__fluxdoCook.cook(${jsonEncode(raw)})',
+      '__unityDiscussionsCook.cook(${jsonEncode(raw)})',
       onError: (e) => cookError = e,
     );
     if (cooked == null) {
@@ -197,7 +197,7 @@ class DiscourseCookService {
       if (html == null) continue;
       String? err;
       engine.evaluate(
-        '__fluxdoCook.seedOnebox(${jsonEncode(url)}, ${jsonEncode(html)})',
+        '__unityDiscussionsCook.seedOnebox(${jsonEncode(url)}, ${jsonEncode(html)})',
         onError: (e) => err = e,
       );
       if (err == null) {
@@ -220,7 +220,7 @@ class DiscourseCookService {
       for (final entry in boxes.entries) {
         String? err;
         engine.evaluate(
-          '__fluxdoCook.seedInlineOnebox(${jsonEncode(entry.key)}, '
+          '__unityDiscussionsCook.seedInlineOnebox(${jsonEncode(entry.key)}, '
           '${jsonEncode(entry.value.title)}, '
           '${jsonEncode(entry.value.cssClass)})',
           onError: (e) => err = e,

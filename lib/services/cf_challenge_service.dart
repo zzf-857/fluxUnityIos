@@ -802,7 +802,7 @@ class _CfChallengePageState extends State<CfChallengePage> {
 (function() {
   if (window._cfInterceptorInstalled) return;
   window._cfInterceptorInstalled = true;
-  window.__fluxdoCfMaskColor = '$maskColorHex';
+  window.__unityDiscussionsCfMaskColor = '$maskColorHex';
 
   var CP = 'cdn-cgi/challenge-platform';
 
@@ -843,19 +843,19 @@ class _CfChallengePageState extends State<CfChallengePage> {
   function showCfMask() {
     var root = document.body || document.documentElement;
     if (!root) return;
-    var mask = document.getElementById('__fluxdoCfMask');
+    var mask = document.getElementById('__unityDiscussionsCfMask');
     if (mask) {
       mask.style.display = 'block';
       return;
     }
     mask = document.createElement('div');
-    mask.id = '__fluxdoCfMask';
+    mask.id = '__unityDiscussionsCfMask';
     mask.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;background:' +
-      (window.__fluxdoCfMaskColor || '#ffffff') +
+      (window.__unityDiscussionsCfMaskColor || '#ffffff') +
       '!important;z-index:2147483647!important;pointer-events:auto!important;';
     root.appendChild(mask);
   }
-  window.__fluxdoShowCfMask = showCfMask;
+  window.__unityDiscussionsShowCfMask = showCfMask;
 
   // 仅监听真正的"页面即将卸载"事件。
   // 不要 hook history.pushState/replaceState：CF Turnstile 验证过程中
@@ -896,9 +896,9 @@ class _CfChallengePageState extends State<CfChallengePage> {
   String _documentStartMaskScript(String maskColorHex) {
     return '''
 (function() {
-  if (window.__fluxdoCfDocumentMaskInstalled) return;
-  window.__fluxdoCfDocumentMaskInstalled = true;
-  window.__fluxdoCfMaskColor = '$maskColorHex';
+  if (window.__unityDiscussionsCfDocumentMaskInstalled) return;
+  window.__unityDiscussionsCfDocumentMaskInstalled = true;
+  window.__unityDiscussionsCfMaskColor = '$maskColorHex';
 
   function root() {
     return document.body || document.documentElement;
@@ -907,35 +907,35 @@ class _CfChallengePageState extends State<CfChallengePage> {
   function ensureMask() {
     var r = root();
     if (!r) return null;
-    var mask = document.getElementById('__fluxdoCfMask');
+    var mask = document.getElementById('__unityDiscussionsCfMask');
     if (!mask) {
       mask = document.createElement('div');
-      mask.id = '__fluxdoCfMask';
+      mask.id = '__unityDiscussionsCfMask';
       mask.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;margin:0!important;padding:0!important;background:' +
-        (window.__fluxdoCfMaskColor || '#ffffff') +
+        (window.__unityDiscussionsCfMaskColor || '#ffffff') +
         '!important;z-index:2147483647!important;pointer-events:auto!important;';
       r.appendChild(mask);
     }
     return mask;
   }
 
-  window.__fluxdoCfMaskSuppressed = false;
+  window.__unityDiscussionsCfMaskSuppressed = false;
 
-  window.__fluxdoShowCfMask = function(force) {
-    if (window.__fluxdoCfMaskSuppressed && !force) return;
-    window.__fluxdoCfMaskSuppressed = false;
+  window.__unityDiscussionsShowCfMask = function(force) {
+    if (window.__unityDiscussionsCfMaskSuppressed && !force) return;
+    window.__unityDiscussionsCfMaskSuppressed = false;
     var mask = ensureMask();
     if (mask) mask.style.display = 'block';
   };
 
-  window.__fluxdoHideCfMask = function() {
-    window.__fluxdoCfMaskSuppressed = true;
-    var mask = document.getElementById('__fluxdoCfMask');
+  window.__unityDiscussionsHideCfMask = function() {
+    window.__unityDiscussionsCfMaskSuppressed = true;
+    var mask = document.getElementById('__unityDiscussionsCfMask');
     if (mask) mask.style.display = 'none';
   };
 
   function notifyNav(reason) {
-    window.__fluxdoShowCfMask(true);
+    window.__unityDiscussionsShowCfMask(true);
     try {
       window.flutter_inappwebview.callHandler('onChallengeNavigation', reason);
     } catch(e) {}
@@ -979,11 +979,11 @@ class _CfChallengePageState extends State<CfChallengePage> {
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function() {
-      window.__fluxdoShowCfMask(false);
+      window.__unityDiscussionsShowCfMask(false);
       installOrigin404Observer();
     }, { once: true });
   } else {
-    window.__fluxdoShowCfMask();
+    window.__unityDiscussionsShowCfMask();
     installOrigin404Observer();
   }
   window.addEventListener('beforeunload', function(){ notifyNav('beforeunload'); });
@@ -1576,7 +1576,9 @@ class _CfChallengePageState extends State<CfChallengePage> {
     _hasSeenChallenge = true;
     unawaited(
       _controller
-              ?.evaluateJavascript(source: 'window.__fluxdoHideCfMask?.();')
+              ?.evaluateJavascript(
+                source: 'window.__unityDiscussionsHideCfMask?.();',
+              )
               .catchError((Object e) {
                 debugPrint('[CfChallenge] 隐藏 DOM mask 失败: $e');
               }) ??

@@ -507,9 +507,9 @@ class SessionCookieSentinel {
     int expectedMaxAfter,
   ) async {
     if (!_chipsCookieNames.contains(name)) return false;
-    final variants = (await _writer.getAllCookieInfos(url))
-        .where((c) => c.name == name)
-        .toList(growable: false);
+    final variants = (await _writer.getAllCookieInfos(
+      url,
+    )).where((c) => c.name == name).toList(growable: false);
     if (variants.isEmpty) return true;
     final partitioned = variants.where((c) => c.isPartitioned == true).length;
     final nonPartitioned = variants.length - partitioned;
@@ -562,8 +562,7 @@ class SessionCookieSentinel {
 
   /// 从 host 提取 registrable domain（简化版：取最后两段）。
   ///
-  /// 不处理多级公共后缀（如 .co.uk），项目实际场景为 linux.do / connect.linux.do
-  /// 这种 2 级域，简化够用。
+  /// 不处理多级公共后缀（如 .co.uk）。应用站点使用普通二级域，简化够用。
   String? _registrableDomain(String host) {
     final parts = host.split('.');
     if (parts.length < 2) return null;
@@ -838,7 +837,8 @@ class SessionCookieSentinel {
     final after = await _writer.countCookiesByName(url, name);
     final expectedMaxAfter = intent == SweepIntent.delete ? 0 : 1;
     final targetSatisfied =
-        after <= expectedMaxAfter || await _residualIsAcceptable(url, name, expectedMaxAfter);
+        after <= expectedMaxAfter ||
+        await _residualIsAcceptable(url, name, expectedMaxAfter);
     final status = targetSatisfied
         ? SweepStatus.nuclearReset
         : SweepStatus.failed;

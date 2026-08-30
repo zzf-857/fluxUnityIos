@@ -348,9 +348,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
       currentUserNotifier.value = recoveredUser;
       if (recoveredUser.username.isNotEmpty) {
         _username = recoveredUser.username;
-        await _storage.write(
-          key: DiscourseService._usernameKey,
-          value: recoveredUser.username,
+        await _storage.writeSecret(
+          DiscourseService._usernameKey,
+          recoveredUser.username,
         );
       }
       LogWriter.instance.write({
@@ -430,9 +430,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
         currentUserNotifier.value = user;
         if (user.username.isNotEmpty) {
           _username = user.username;
-          await _storage.write(
-            key: DiscourseService._usernameKey,
-            value: user.username,
+          await _storage.writeSecret(
+            DiscourseService._usernameKey,
+            user.username,
           );
         }
         final liveToken = await _cookieJar.getTToken();
@@ -465,9 +465,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
         currentUserNotifier.value = recoveredByPrevious;
         if (recoveredByPrevious.username.isNotEmpty) {
           _username = recoveredByPrevious.username;
-          await _storage.write(
-            key: DiscourseService._usernameKey,
-            value: recoveredByPrevious.username,
+          await _storage.writeSecret(
+            DiscourseService._usernameKey,
+            recoveredByPrevious.username,
           );
         }
         LogWriter.instance.write({
@@ -494,9 +494,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
         currentUserNotifier.value = healedUser;
         if (healedUser.username.isNotEmpty) {
           _username = healedUser.username;
-          await _storage.write(
-            key: DiscourseService._usernameKey,
-            value: healedUser.username,
+          await _storage.writeSecret(
+            DiscourseService._usernameKey,
+            healedUser.username,
           );
         }
         _resetStrikes();
@@ -534,9 +534,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
           currentUserNotifier.value = recoveredByPrevious;
           if (recoveredByPrevious.username.isNotEmpty) {
             _username = recoveredByPrevious.username;
-            await _storage.write(
-              key: DiscourseService._usernameKey,
-              value: recoveredByPrevious.username,
+            await _storage.writeSecret(
+              DiscourseService._usernameKey,
+              recoveredByPrevious.username,
             );
           }
           LogWriter.instance.write({
@@ -564,9 +564,9 @@ mixin _AuthMixin on _DiscourseServiceBase {
           currentUserNotifier.value = healedUser404;
           if (healedUser404.username.isNotEmpty) {
             _username = healedUser404.username;
-            await _storage.write(
-              key: DiscourseService._usernameKey,
-              value: healedUser404.username,
+            await _storage.writeSecret(
+              DiscourseService._usernameKey,
+              healedUser404.username,
             );
           }
           _resetStrikes();
@@ -1031,7 +1031,7 @@ mixin _AuthMixin on _DiscourseServiceBase {
               username.isNotEmpty &&
               username != _username) {
             _username = username;
-            _storage.write(key: DiscourseService._usernameKey, value: username);
+            _storage.writeSecret(DiscourseService._usernameKey, username);
           }
 
           debugPrint(
@@ -1459,7 +1459,7 @@ mixin _AuthMixin on _DiscourseServiceBase {
     final tToken = await _cookieJar.getTToken();
     if (tToken == null || tToken.isEmpty) return false;
 
-    final username = await _storage.read(key: DiscourseService._usernameKey);
+    final username = await _storage.readSecret(DiscourseService._usernameKey);
     if (username == null || username.isEmpty) return false;
 
     // 服务端验证
@@ -1558,7 +1558,7 @@ mixin _AuthMixin on _DiscourseServiceBase {
   /// 保存用户名
   Future<void> saveUsername(String username) async {
     _username = username;
-    await _storage.write(key: DiscourseService._usernameKey, value: username);
+    await _storage.writeSecret(DiscourseService._usernameKey, username);
   }
 
   /// 登出
@@ -1577,7 +1577,8 @@ mixin _AuthMixin on _DiscourseServiceBase {
       // 显式登出:自愈凭证一并撤销,防止之后被自愈机制"复活"会话
       await UserApiKeyService().revokeAndClear(_dio);
       final usernameForLogout =
-          _username ?? await _storage.read(key: DiscourseService._usernameKey);
+          _username ??
+          await _storage.readSecret(DiscourseService._usernameKey);
       try {
         if (usernameForLogout != null && usernameForLogout.isNotEmpty) {
           await _dio.delete('/session/$usernameForLogout');
@@ -1594,7 +1595,7 @@ mixin _AuthMixin on _DiscourseServiceBase {
     _cachedUserSummary = null;
     _cachedUserSummaryUsername = null;
     _userSummaryCacheTime = null;
-    await _storage.delete(key: DiscourseService._usernameKey);
+    await _storage.deleteSecret(DiscourseService._usernameKey);
     _credentialsLoaded = false;
     // bootstrap 成功态是「进程 × 登录会话」级(浏览器语义:每页面加载一次),
     // 换账号 = 新浏览器会话,这里复位让下一个会话重新跑一次。

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/utils/discourse_url_parser.dart';
+import 'package:unity_discussions/utils/discourse_url_parser.dart';
 
 void main() {
   group('平行视界左栏链接解析', () {
@@ -15,7 +15,7 @@ void main() {
 
     test('只把真正的站点根路径识别为首页', () {
       expect(DiscourseUrlParser.isHomepage('/'), isTrue);
-      expect(DiscourseUrlParser.isHomepage('https://linux.do/'), isTrue);
+      expect(DiscourseUrlParser.isHomepage('https://discussions.unity.com/'), isTrue);
       expect(DiscourseUrlParser.isHomepage('/latest'), isFalse);
     });
   });

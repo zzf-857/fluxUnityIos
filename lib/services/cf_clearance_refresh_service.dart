@@ -20,7 +20,7 @@ import 'windows_webview_environment_service.dart';
 /// 只维护一个轻量 Headless WebView，加载同源 Turnstile widget，让
 /// Cloudflare 的 challenge-platform / rc 请求继续由 WebView 浏览器栈自己发送。
 /// Dart 侧不代理、不重放 CF 请求，只在边界时机把 WebView 中新的
-/// `.linux.do` cf_clearance 同步回 CookieJar。
+/// 主站域 cf_clearance 同步回 CookieJar。
 class CfClearanceRefreshService {
   static final CfClearanceRefreshService _instance =
       CfClearanceRefreshService._internal();
@@ -629,16 +629,15 @@ document.close();
     // 后自然补上。初始 Turnstile 运行期(_initialTimer 未清)只恢复不
     // 挂起,避免把首次验证拖到超时误判重建。
     if (io.Platform.isAndroid) {
-      _scrollPauseTicker = Timer.periodic(
-        const Duration(milliseconds: 500),
-        (_) {
-          if (!_canHandleGeneration(gen)) {
-            _scrollPauseTicker?.cancel();
-            return;
-          }
-          unawaited(_updateScrollPause());
-        },
-      );
+      _scrollPauseTicker = Timer.periodic(const Duration(milliseconds: 500), (
+        _,
+      ) {
+        if (!_canHandleGeneration(gen)) {
+          _scrollPauseTicker?.cancel();
+          return;
+        }
+        unawaited(_updateScrollPause());
+      });
     }
   }
 
@@ -902,8 +901,8 @@ document.close();
   </style>
   <script>
     (function() {
-      if (window.__fluxdoCfRefreshInstalled) return;
-      window.__fluxdoCfRefreshInstalled = true;
+      if (window.__unityDiscussionsCfRefreshInstalled) return;
+      window.__unityDiscussionsCfRefreshInstalled = true;
 
       function call(name, payload) {
         try {
@@ -919,14 +918,14 @@ document.close();
         call('onCfRefreshSignal', detail);
       }
 
-      window.__fluxdoTurnstileReady = function() {
+      window.__unityDiscussionsTurnstileReady = function() {
         signal('api_ready');
         try {
           if (!window.turnstile || typeof window.turnstile.render !== 'function') {
             call('onTurnstileError', 'turnstile api missing');
             return;
           }
-          window.__fluxdoTurnstileWidgetId = window.turnstile.render(
+          window.__unityDiscussionsTurnstileWidgetId = window.turnstile.render(
             '#turnstile-container',
             {
               sitekey: $encodedSitekey,
@@ -962,7 +961,7 @@ document.close();
       };
     })();
   </script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__fluxdoTurnstileReady" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__unityDiscussionsTurnstileReady" async defer></script>
 </head>
 <body>
   <div id="turnstile-container"></div>

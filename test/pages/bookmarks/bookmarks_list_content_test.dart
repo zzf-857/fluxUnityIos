@@ -3,13 +3,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/l10n/slang/strings.g.dart';
-import 'package:fluxdo/models/category.dart';
-import 'package:fluxdo/models/topic.dart';
-import 'package:fluxdo/providers/category_provider.dart';
-import 'package:fluxdo/providers/theme_provider.dart';
-import 'package:fluxdo/utils/platform_utils.dart';
-import 'package:fluxdo/widgets/bookmark/bookmarks_list_content.dart';
+import 'package:unity_discussions/l10n/slang/strings.g.dart';
+import 'package:unity_discussions/models/category.dart';
+import 'package:unity_discussions/models/topic.dart';
+import 'package:unity_discussions/providers/category_provider.dart';
+import 'package:unity_discussions/providers/theme_provider.dart';
+import 'package:unity_discussions/utils/platform_utils.dart';
+import 'package:unity_discussions/widgets/bookmark/bookmarks_list_content.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Topic _topic({required int id, required String title, String? bookmarkName}) {
@@ -25,6 +25,13 @@ Topic _topic({required int id, required String title, String? bookmarkName}) {
     bookmarkName: bookmarkName,
   );
 }
+
+/// 按话题 id 定位书签卡。
+///
+/// 自绘卡(kUsePaintedTopicCard=true,默认)把标题画在 canvas 上而非
+/// 建 Text widget,`find.text('Alpha')` 必然找不到。卡片 key 由
+/// bookmarkTopicIdentity 生成,种子未设 bookmarkId 时即 `topic:<id>`。
+Finder _cardOfTopic(int id) => find.byKey(ValueKey<String>('topic:$id'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,16 +90,16 @@ void main() {
     await tester.tap(find.text('codex (2)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
-    expect(find.text('Beta'), findsNothing);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
+    expect(_cardOfTopic(2), findsNothing); // Beta
 
     await tester.tap(find.text('全部'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Beta'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(2), findsOneWidget); // Beta
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
   });
 
   testWidgets('点击未设置后只显示未命名书签', (tester) async {
@@ -117,9 +124,9 @@ void main() {
     await tester.tap(find.text('未设置 (2)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('No Name 1'), findsOneWidget);
-    expect(find.text('No Name 2'), findsOneWidget);
-    expect(find.text('Alpha'), findsNothing);
+    expect(_cardOfTopic(2), findsOneWidget); // No Name 1
+    expect(_cardOfTopic(3), findsOneWidget); // No Name 2
+    expect(_cardOfTopic(1), findsNothing); // Alpha
   });
 
   testWidgets('隐藏汇总条再恢复后保留之前的筛选状态', (tester) async {
@@ -151,17 +158,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('codex (2)'), findsNothing);
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
-    expect(find.text('Beta'), findsNothing);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
+    expect(_cardOfTopic(2), findsNothing); // Beta
 
     state.showSummaryBar();
     await tester.pumpAndSettle();
 
     expect(find.text('codex (2)'), findsOneWidget);
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
-    expect(find.text('Beta'), findsNothing);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
+    expect(_cardOfTopic(2), findsNothing); // Beta
   });
 
   testWidgets('桌面端可以拖动横向滚动顶部书签标签', (tester) async {
@@ -304,31 +311,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(state._selectedBookmarkName, 'codex');
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
-    expect(find.text('Beta'), findsNothing);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
+    expect(_cardOfTopic(2), findsNothing); // Beta
 
     await tester.drag(swipeRegion, const Offset(-320, 0));
     await tester.pumpAndSettle();
 
     expect(state._selectedBookmarkName, 'beta');
-    expect(find.text('Beta'), findsOneWidget);
-    expect(find.text('Alpha'), findsNothing);
+    expect(_cardOfTopic(2), findsOneWidget); // Beta
+    expect(_cardOfTopic(1), findsNothing); // Alpha
 
     await tester.drag(swipeRegion, const Offset(320, 0));
     await tester.pumpAndSettle();
 
     expect(state._selectedBookmarkName, 'codex');
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
 
     await tester.drag(swipeRegion, const Offset(320, 0));
     await tester.pumpAndSettle();
 
     expect(state._selectedBookmarkName, isNull);
-    expect(find.text('Alpha'), findsOneWidget);
-    expect(find.text('Beta'), findsOneWidget);
-    expect(find.text('Gamma'), findsOneWidget);
+    expect(_cardOfTopic(1), findsOneWidget); // Alpha
+    expect(_cardOfTopic(2), findsOneWidget); // Beta
+    expect(_cardOfTopic(3), findsOneWidget); // Gamma
   });
 
   testWidgets('手机端左右拖动顶部名称标签只滚动标签条不切换筛选项', (tester) async {

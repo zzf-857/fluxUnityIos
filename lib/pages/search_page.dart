@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:app_icons/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../constants.dart';
 import '../models/shortcut_binding.dart';
 import '../providers/discourse_providers.dart';
 import '../models/search_filter.dart';
@@ -32,14 +33,16 @@ import '../widgets/common/search_capsule.dart';
 import '../utils/link_launcher.dart';
 import 'settings_page.dart';
 
-/// 搜索框中的站内直达链接标准化。支持完整 URL、`linux.do/...` 和相对路径；
+/// 搜索框中的站内直达链接标准化。支持完整 URL、主站域名和相对路径；
 /// 普通关键词原样返回，后续由 [isInternalUrlString] 判定后继续普通搜索。
 @visibleForTesting
 String normalizeDirectSearchLink(String rawValue) {
   final value = rawValue.trim();
   if (value.startsWith('/')) return value;
+  final primaryHost = Uri.parse(AppConstants.baseUrl).host;
   if (RegExp(
-    r'^(?:www\.)?linux\.do(?::\d+)?/',
+    '^${RegExp.escape(primaryHost)}'
+    r'(?::\d+)?/',
     caseSensitive: false,
   ).hasMatch(value)) {
     return 'https://$value';
@@ -1261,66 +1264,67 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           child: SearchPostPrewarmScope(
             posts: posts,
             child: ListView.builder(
-            controller: _scrollController,
-            addAutomaticKeepAlives: false,
-            padding: const EdgeInsets.all(16),
-            itemCount:
-                posts.length + (users.isNotEmpty ? users.length + 1 : 0) + 1,
-            itemBuilder: (context, index) {
-              // 帖子结果（标准 + AI 混合）
-              if (index < posts.length) {
-                final searchPost = posts[index];
-                final enableLongPress = ref
-                    .watch(preferencesProvider)
-                    .longPressPreview;
-                return SearchPostCard(
-                  post: searchPost,
-                  onTap: () => _openTopicResult(searchPost),
-                  onLongPress: enableLongPress
-                      ? () => SearchPreviewDialog.show(
-                          context,
-                          post: searchPost,
-                          onOpen: () => _openTopicResult(searchPost),
-                        )
-                      : null,
-                );
-              }
-
-              // 用户标题
-              final userStartIndex = posts.length;
-              if (users.isNotEmpty && index == userStartIndex) {
-                return Padding(
-                  padding: const EdgeInsets.only(top: 16, bottom: 8),
-                  child: _buildSectionHeader(
-                    context.l10n.search_users,
-                    users.length,
-                    _hasMoreUsers,
-                  ),
-                );
-              }
-
-              // 用户结果
-              if (users.isNotEmpty && index > userStartIndex) {
-                final userIndex = index - userStartIndex - 1;
-                if (userIndex < users.length) {
-                  return _SearchUserCard(
-                    user: users[userIndex],
-                    onTap: () => _openUserResult(users[userIndex]),
+              controller: _scrollController,
+              addAutomaticKeepAlives: false,
+              padding: const EdgeInsets.all(16),
+              itemCount:
+                  posts.length + (users.isNotEmpty ? users.length + 1 : 0) + 1,
+              itemBuilder: (context, index) {
+                // 帖子结果（标准 + AI 混合）
+                if (index < posts.length) {
+                  final searchPost = posts[index];
+                  final enableLongPress = ref
+                      .watch(preferencesProvider)
+                      .longPressPreview;
+                  return SearchPostCard(
+                    post: searchPost,
+                    onTap: () => _openTopicResult(searchPost),
+                    onLongPress: enableLongPress
+                        ? () => SearchPreviewDialog.show(
+                            context,
+                            post: searchPost,
+                            onOpen: () => _openTopicResult(searchPost),
+                          )
+                        : null,
                   );
                 }
-              }
 
-              return PagedListFooter(
-                hasMore: _hasMorePosts,
-                isLoadingMore: _loadMoreCoordinator.isRunning && _isLoadingMore,
-                isLoadMoreFailed: _isLoadMoreFailed,
-                onRetry: () {
-                  _loadMoreCoordinator.resetCooldown();
-                  setState(() => _isLoadMoreFailed = false);
-                  _loadMore();
-                },
-              );
-            },
+                // 用户标题
+                final userStartIndex = posts.length;
+                if (users.isNotEmpty && index == userStartIndex) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 16, bottom: 8),
+                    child: _buildSectionHeader(
+                      context.l10n.search_users,
+                      users.length,
+                      _hasMoreUsers,
+                    ),
+                  );
+                }
+
+                // 用户结果
+                if (users.isNotEmpty && index > userStartIndex) {
+                  final userIndex = index - userStartIndex - 1;
+                  if (userIndex < users.length) {
+                    return _SearchUserCard(
+                      user: users[userIndex],
+                      onTap: () => _openUserResult(users[userIndex]),
+                    );
+                  }
+                }
+
+                return PagedListFooter(
+                  hasMore: _hasMorePosts,
+                  isLoadingMore:
+                      _loadMoreCoordinator.isRunning && _isLoadingMore,
+                  isLoadMoreFailed: _isLoadMoreFailed,
+                  onRetry: () {
+                    _loadMoreCoordinator.resetCooldown();
+                    setState(() => _isLoadMoreFailed = false);
+                    _loadMore();
+                  },
+                );
+              },
             ),
           ),
         ),

@@ -21,6 +21,45 @@ class ResilientSecureStorage {
   final String _legacyFallbackPrefix;
   static Future<SharedPreferences>? _legacyPreferences;
 
+  Future<String?> readSecret(SecretKey key) async {
+    final value = await _store.read(key);
+    if (value != null) return value;
+
+    // Older releases could mirror secure values into SharedPreferences when
+    // the platform store was unavailable. Migrate both the current and legacy
+    // names, then remove the plaintext copy only after a successful write.
+    final preferences = await _preferences;
+    for (final storageKey in [key.storageKey, ...key.legacyKeys]) {
+      final fallbackKey = '$_legacyFallbackPrefix$storageKey';
+      final legacyValue = preferences.getString(fallbackKey);
+      if (legacyValue == null) continue;
+      try {
+        await _store.write(key, legacyValue);
+        await preferences.remove(fallbackKey);
+      } catch (_) {
+        // Keep the old value when secure storage remains unavailable.
+      }
+      return legacyValue;
+    }
+    return null;
+  }
+
+  Future<void> writeSecret(SecretKey key, String value) async {
+    await _store.write(key, value);
+    final preferences = await _preferences;
+    for (final storageKey in [key.storageKey, ...key.legacyKeys]) {
+      await preferences.remove('$_legacyFallbackPrefix$storageKey');
+    }
+  }
+
+  Future<void> deleteSecret(SecretKey key) async {
+    await _store.delete(key);
+    final preferences = await _preferences;
+    for (final storageKey in [key.storageKey, ...key.legacyKeys]) {
+      await preferences.remove('$_legacyFallbackPrefix$storageKey');
+    }
+  }
+
   Future<String?> read({required String key}) async {
     final value = await _store.read(SecretKey.raw(key));
     if (value != null) return value;

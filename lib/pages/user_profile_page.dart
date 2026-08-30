@@ -250,13 +250,22 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
 
   /// 桌面端 Esc 关闭当前层:平行视界嵌入层走 onEmbeddedBack,普通路由
   /// maybePop —— 与 TopicDetailPage 的 closeOverlay 语义对齐。
-  late final ShortcutScopeBinding _shortcutScopeBinding = ShortcutScopeBinding(
-    ref: ref,
-    scope: widget.embeddedMode ? ShortcutScope.detail : ShortcutScope.context,
-    // 嵌入面板挂在 IndexedStack 常驻 tab 里:宿主不活跃时注册失效,
-    // 否则截胡其他 tab 的 ESC(见 TopicDetailPage 同注)。
-    enabled: () => !widget.embeddedMode || widget.parentActive,
-  );
+  ///
+  /// 只在 embeddedMode 且有 onEmbeddedBack 时才创建。**dispose 不能碰
+  /// getter**:`late final` 未初始化时读取会当场构造,而构造要 `ref.read`,
+  /// 此刻 element 已 unmount → riverpod 抛「Using ref when a widget is
+  /// about to or has been unmounted」。故用 [_shortcutBindingOrNull] 判空。
+  ShortcutScopeBinding? _shortcutBindingOrNull;
+
+  ShortcutScopeBinding get _shortcutScopeBinding =>
+      _shortcutBindingOrNull ??= ShortcutScopeBinding(
+        ref: ref,
+        scope:
+            widget.embeddedMode ? ShortcutScope.detail : ShortcutScope.context,
+        // 嵌入面板挂在 IndexedStack 常驻 tab 里:宿主不活跃时注册失效,
+        // 否则截胡其他 tab 的 ESC(见 TopicDetailPage 同注)。
+        enabled: () => !widget.embeddedMode || widget.parentActive,
+      );
 
   /// 全屏形态的 ESC 两段式(右栏开着=让分发落 detail scope 关右栏,
   /// 空了=maybePop 关整页),按右栏开合在 build 里动态同步。
@@ -305,7 +314,8 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
 
   @override
   void dispose() {
-    _shortcutScopeBinding.disposeDeferred();
+    // 未创建过就没什么要注销的;走 getter 会在 unmount 后触发 ref.read
+    _shortcutBindingOrNull?.disposeDeferred();
     _standaloneEsc?.dispose();
     _tabController.dispose();
     _scrollController.dispose();
@@ -1718,30 +1728,24 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
     required double borderWidth,
   }) {
     final avatarUrl = _user?.getAvatarUrl(size: 144);
-    final isSquare = isSquareAvatarUrl(avatarUrl);
     return GestureDetector(
       onTap: () {
         if (_user?.getAvatarUrl() != null) {
           final fullUrl = _user!.getAvatarUrl(size: 360);
-          // 与页面头像同参(144)的缩略图作飞行纹理,命中已解码缓存;
-          // 圆形头像飞行中圆↔直角连续插值(方形化账号走圆角 8 插值)
+          // 与页面头像同参(144)的缩略图作飞行纹理,命中已解码缓存。
           final thumbUrl = _user!.getAvatarUrl(size: 144);
-          final sq = isSquareAvatarUrl(thumbUrl);
           ImageViewerPage.open(
             context,
             fullUrl,
             heroTag: 'user_avatar_${_user!.username}',
             thumbnailUrl: thumbUrl,
-            heroSourceCircular: !sq,
-            heroSourceRadius: sq ? 8 : 0,
-            heroSourceFit: sq ? BoxFit.cover : null,
+            heroSourceCircular: true,
           );
         }
       },
       child: Container(
         decoration: BoxDecoration(
-          shape: isSquare ? BoxShape.rectangle : BoxShape.circle,
-          borderRadius: isSquare ? BorderRadius.circular(12) : null,
+          shape: BoxShape.circle,
           border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: AvatarWithFlair(
@@ -2171,37 +2175,23 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
                   final avatarUrl = _user!.getAvatarUrl(
                     size: 360,
                   );
-                  // 与页面头像同参(144)的缩略图作飞行纹理,
-                  // 命中已解码缓存;圆形头像飞行中圆↔直角
-                  // 连续插值(方形化账号走圆角 8 插值)
+                  // 与页面头像同参(144)的缩略图作飞行纹理，命中已解码缓存。
                   final thumbUrl = _user!.getAvatarUrl(size: 144);
-                  final isSquare = isSquareAvatarUrl(thumbUrl);
                   ImageViewerPage.open(
                     context,
                     avatarUrl,
                     heroTag: 'user_avatar_${_user!.username}',
                     thumbnailUrl: thumbUrl,
-                    heroSourceCircular: !isSquare,
-                    heroSourceRadius: isSquare ? 8 : 0,
-                    heroSourceFit: isSquare ? BoxFit.cover : null,
+                    heroSourceCircular: true,
                   );
                 }
               },
               child: Builder(
                 builder: (context) {
-                  // linux.do 站点定制:个别账号头像方形化,外层白边框
-                  // 得跟 SmartAvatar 里的裁切形状对齐,不然会出现
-                  // "图是方的、外层白圈还是圆的"这种两层错位。
                   final avatarUrl = _user?.getAvatarUrl(size: 144);
-                  final isSquare = isSquareAvatarUrl(avatarUrl);
                   return Container(
                     decoration: BoxDecoration(
-                      shape: isSquare
-                          ? BoxShape.rectangle
-                          : BoxShape.circle,
-                      borderRadius: isSquare
-                          ? BorderRadius.circular(8)
-                          : null,
+                      shape: BoxShape.circle,
                       border: Border.all(
                         color: Colors.white,
                         width: 2,

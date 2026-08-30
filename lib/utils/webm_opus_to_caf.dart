@@ -3,11 +3,11 @@ import 'dart:typed_data';
 /// WebM(Opus)→ CAF 无损重封装。
 ///
 /// 背景:Discourse 录音/语音消息是 MediaRecorder 产出的 WebM/Opus,
-/// linux.do 上还常被改名 .xz 绕上传白名单。浏览器/ExoPlayer 自带
+/// 某些站点上还会被改名 .xz 以绕过上传白名单。浏览器/ExoPlayer 自带
 /// Matroska demuxer 能播;AVFoundation(iOS/macOS)不认 WebM 容器,
 /// 改扩展名也无用。但 CoreAudio(iOS 11+ / macOS 10.13+)支持 **CAF
 /// 容器内的 Opus** —— 把 Opus 包从 WebM 原样搬进 CAF(纯容器层搬运,
-/// 不转码)即可播放。本方案已用真实 linux.do 语音贴 + `afplay`
+/// 不转码)即可播放。本方案已用真实 Discourse 语音贴 + `afplay`
 /// (AudioToolbox,与 AVFoundation 同解码栈)端到端实证。
 ///
 /// 仅接管确定性可靠的形态(MediaRecorder 产物均满足):

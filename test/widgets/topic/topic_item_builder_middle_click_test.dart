@@ -2,12 +2,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/models/category.dart';
-import 'package:fluxdo/models/topic.dart';
-import 'package:fluxdo/providers/category_provider.dart';
-import 'package:fluxdo/utils/platform_utils.dart';
-import 'package:fluxdo/widgets/topic/topic_card.dart';
-import 'package:fluxdo/widgets/topic/topic_item_builder.dart';
+import 'package:unity_discussions/models/category.dart';
+import 'package:unity_discussions/models/topic.dart';
+import 'package:unity_discussions/providers/category_provider.dart';
+import 'package:unity_discussions/utils/platform_utils.dart';
+import 'package:unity_discussions/widgets/topic/painted_topic_card.dart';
+import 'package:unity_discussions/widgets/topic/topic_item_builder.dart';
 
 Topic _topic() {
   return Topic(
@@ -55,7 +55,9 @@ void main() {
       ),
     );
 
-    final topicCard = find.byType(TopicCard);
+    // kUsePaintedTopicCard=true(默认)时 buildTopicItem 走自绘分支,
+    // 返回 PaintedTopicCard 而非 widget 版 TopicCard
+    final topicCard = find.byType(PaintedTopicCard);
     final center = tester.getCenter(topicCard);
     final gesture = await tester.startGesture(
       center,

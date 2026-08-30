@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Unity Discussions
+Comment=Unity Discussions client
+Exec=unity_discussions %u
+Icon=com.lilking.unitydiscussions
+Terminal=false
+Type=Application
+Categories=Network;
+MimeType=x-scheme-handler/unitydiscussions;x-scheme-handler/discourse;x-scheme-handler/https;
+StartupWMClass=unity_discussions

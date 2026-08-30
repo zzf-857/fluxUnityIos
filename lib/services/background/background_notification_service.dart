@@ -100,7 +100,7 @@ class BackgroundNotificationService {
 
     await FlutterForegroundTask.startService(
       serviceId: 200,
-      notificationTitle: 'FluxDO',
+      notificationTitle: 'Unity Discussions',
       notificationText: S.current.notification_backgroundRunning,
       callback: startNotificationTaskHandler,
     );
@@ -130,9 +130,7 @@ class BackgroundNotificationService {
       kNotificationPollTask,
       kNotificationPollTask,
       frequency: const Duration(minutes: 15),
-      constraints: Constraints(
-        networkType: NetworkType.connected,
-      ),
+      constraints: Constraints(networkType: NetworkType.connected),
       existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
     );
     debugPrint('[BackgroundNotification] iOS 定期任务已注册');

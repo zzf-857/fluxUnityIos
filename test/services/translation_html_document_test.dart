@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/translation_html_document.dart';
+import 'package:unity_discussions/services/translation_html_document.dart';
 import 'package:html/parser.dart' as html_parser;
 
 void main() {

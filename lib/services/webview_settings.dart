@@ -27,8 +27,8 @@ class WebViewSettings {
   /// 2. Flutter Listener 捕获 PointerScrollEvent 后通过 JS 精确设置 scrollTop/scrollLeft
   static const _scrollFixJs = '''
 (function(){
-  if(window.__fluxdoScrollFix) return;
-  window.__fluxdoScrollFix = true;
+  if(window.__unityDiscussionsScrollFix) return;
+  window.__unityDiscussionsScrollFix = true;
   window.addEventListener('wheel', function(e){ e.preventDefault(); }, {passive:false});
   function canScroll(el, axis) {
     if (!el || el === document) return false;
@@ -55,7 +55,7 @@ class WebViewSettings {
     }
     return document.scrollingElement || document.documentElement;
   }
-  window.__fluxdoScroll = function(dx, dy, x, y) {
+  window.__unityDiscussionsScroll = function(dx, dy, x, y) {
     var start = Number.isFinite(x) && Number.isFinite(y)
       ? document.elementFromPoint(x, y)
       : document.activeElement;
@@ -232,10 +232,10 @@ class WebViewSettings {
   }
 
   /// Eruda 默认关闭时注入的禁用脚本: 在 polyfill 之前抢先设
-  /// `__fluxdoErudaInited = true`, 让 bundle 内 eruda-init 的 guard 跳过 init。
+  /// `__unityDiscussionsErudaInited = true`, 让 bundle 内 eruda-init 的 guard 跳过 init。
   /// 见 [ErudaSettingsService]。纯 dart 控制, 不改 / 不重打包 bundle。
   static final UserScript _erudaDisableScript = UserScript(
-    source: 'window.__fluxdoErudaInited = true;',
+    source: 'window.__unityDiscussionsErudaInited = true;',
     injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
     forMainFrameOnly: true,
   );
@@ -423,7 +423,7 @@ class _JsonScrollListenerState extends State<_JsonScrollListener> {
     try {
       final args = jsonEncode([dx, dy, position.dx, position.dy]);
       await controller.evaluateJavascript(
-        source: 'window.__fluxdoScroll?.apply(null, $args)',
+        source: 'window.__unityDiscussionsScroll?.apply(null, $args)',
       );
     } catch (_) {
       // 页面导航/销毁窗口期允许丢弃本次滚动，下一次输入会重新注入并转发。

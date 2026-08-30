@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/native_translation_service.dart';
+import 'package:unity_discussions/services/native_translation_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

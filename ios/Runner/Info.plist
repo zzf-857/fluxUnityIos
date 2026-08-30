@@ -4,14 +4,14 @@
 <dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.fluxdo.notificationPoll</string>
+		<string>com.lilking.unitydiscussions.notificationPoll</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Unity</string>
+	<string>Unity Discussions</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -32,10 +32,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.fluxdo.app</string>
+			<string>com.lilking.unitydiscussions</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>fluxdo</string>
+				<string>unitydiscussions</string>
 				<string>discourse</string>
 			</array>
 		</dict>

@@ -2,14 +2,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/network/interceptors/self_healing_interceptor.dart';
+import 'package:unity_discussions/services/network/interceptors/self_healing_interceptor.dart';
 
 void main() {
-  test('CDK 子域 401 不触发主站 session 自愈重试', () async {
+  test('子域 401 不触发主站 session 自愈重试', () async {
     final adapter = _Counting401Adapter();
     final dio = Dio(
       BaseOptions(
-        baseUrl: 'https://cdk.linux.do',
+        baseUrl: 'https://assets.discussions.unity.com',
         validateStatus: (status) => status != null && status < 400,
       ),
     )..httpClientAdapter = adapter;

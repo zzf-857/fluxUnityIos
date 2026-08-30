@@ -1,7 +1,7 @@
 // Bundle 入口：把 Discourse 官方 cook 管线封成两个全局函数。
 //
-//   __fluxdoCook.init(optJsonString) -> "ok"        （站点数据注入，建 engine）
-//   __fluxdoCook.cook(rawMarkdown)   -> cooked HTML  （与服务端一致的输出）
+//   __unityDiscussionsCook.init(optJsonString) -> "ok"        （站点数据注入，建 engine）
+//   __unityDiscussionsCook.cook(rawMarkdown)   -> cooked HTML  （与服务端一致的输出）
 //
 // 数据流对齐 discourse 服务端 lib/pretty_text.rb 的 MiniRacer 上下文：
 // 同一份 discourse-markdown-it + pretty-text 源码 + 官方插件 markdown
@@ -275,7 +275,7 @@ function init(optJsonString) {
 
 function cook(raw) {
   if (!engine) {
-    throw new Error("__fluxdoCook.init() must be called first");
+    throw new Error("__unityDiscussionsCook.init() must be called first");
   }
   return engine.cook(raw);
 }
@@ -314,7 +314,7 @@ function seedInlineOnebox(url, title, cssClass) {
   return "ok";
 }
 
-globalThis.__fluxdoCook = {
+globalThis.__unityDiscussionsCook = {
   init,
   cook,
   seedOnebox,

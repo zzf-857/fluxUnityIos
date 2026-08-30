@@ -4,7 +4,7 @@ import FlutterMacOS
 /// 窗口级渲染帧标识印记层(原生后端)。
 ///
 /// Dart 侧([lib/widgets/render_signet/])仍是编码单一真相:两张
-/// RGBA 图块经 `com.fluxdo/render_signet` 通道下发,这里只做
+/// RGBA 图块经 `com.lilking.unitydiscussions/render_signet` 通道下发,这里只做
 /// 「平铺 + 混合」——multiply 层对应 modulate 笔、linearDodge 层
 /// 对应 plus 笔,先乘后加的顺序契约与 Dart painter 一致。
 ///
@@ -23,7 +23,7 @@ class RenderSignetHandler {
   func register(messenger: FlutterBinaryMessenger, window: NSWindow) {
     self.window = window
     let channel = FlutterMethodChannel(
-      name: "com.fluxdo/render_signet",
+      name: "com.lilking.unitydiscussions/render_signet",
       binaryMessenger: messenger
     )
     channel.setMethodCallHandler { [weak self] (call, result) in

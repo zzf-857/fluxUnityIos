@@ -1,11 +1,11 @@
 {
-    "name": "FluxDO",
-    "short_name": "FluxDO",
+    "name": "Unity Discussions",
+    "short_name": "Unity",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#0A63CC",
+    "description": "A third-party client for Unity Discussions.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

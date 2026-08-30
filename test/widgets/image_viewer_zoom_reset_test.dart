@@ -2,7 +2,7 @@ import 'package:extended_image_lite/extended_image_lite.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/common/predictive_back_cupertino_transitions.dart';
+import 'package:unity_discussions/widgets/common/predictive_back_cupertino_transitions.dart';
 
 /// 复现图片查看器「放大后返回闪烁」的机制层测试:
 /// 缩放是 RawGestureImage 画布级变换,Hero 飞行只收缩布局盒子,

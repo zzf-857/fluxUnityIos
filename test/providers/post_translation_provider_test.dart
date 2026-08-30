@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:ai_model_manager/ai_model_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/providers/ai_translation_provider.dart';
-import 'package:fluxdo/providers/post_translation_provider.dart';
-import 'package:fluxdo/services/ai_translation_service.dart';
+import 'package:unity_discussions/providers/ai_translation_provider.dart';
+import 'package:unity_discussions/providers/post_translation_provider.dart';
+import 'package:unity_discussions/services/ai_translation_service.dart';
 
 void main() {
   test('翻译进行中滑出视口仍完成并从会话缓存恢复', () async {

@@ -4,8 +4,8 @@ import eruda from 'eruda';
 
 function initEruda() {
   try {
-    if (window.__fluxdoErudaInited) return;
-    window.__fluxdoErudaInited = true;
+    if (window.__unityDiscussionsErudaInited) return;
+    window.__unityDiscussionsErudaInited = true;
     eruda.init({
       // Eruda 默认就是右下角小按钮, 不挡内容
       tool: ['console', 'network', 'elements', 'resources', 'sources', 'info'],

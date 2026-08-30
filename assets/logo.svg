@@ -1,11 +1,11 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="512" cy="512" r="448" fill="#F0F0F0"/>
-<mask id="mask0_0_8" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="91" y="91" width="842" height="842">
-<circle cx="512" cy="512" r="421" fill="white"/>
-</mask>
-<g mask="url(#mask0_0_8)">
-<rect x="91" y="700" width="842" height="233" fill="#FFB003"/>
-<rect x="91" y="324" width="842" height="376" fill="#F0F0F0"/>
-<rect x="91" y="91" width="842" height="233" fill="#1C1C1E"/>
-</g>
+<title>Unity Discussions</title>
+<defs>
+<linearGradient id="unityBlue" x1="512" y1="92" x2="512" y2="932" gradientUnits="userSpaceOnUse">
+<stop stop-color="#1689F8"/>
+<stop offset="1" stop-color="#08265E"/>
+</linearGradient>
+</defs>
+<rect x="92" y="92" width="840" height="840" rx="210" fill="url(#unityBlue)"/>
+<path d="M320 310H438V624C438 712 460 746 512 746C564 746 586 712 586 624V310H704V624C704 794 634 868 512 868C390 868 320 794 320 624V310Z" fill="white"/>
 </svg>

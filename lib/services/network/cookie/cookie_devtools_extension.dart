@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 
+import '../../../constants.dart';
 import 'cookie_full_info.dart';
 import 'cookie_jar_service.dart';
 import 'raw_cookie_writer.dart';
@@ -12,7 +13,7 @@ import 'webview_cookie_priming.dart';
 
 /// Cookie 引擎的 DevTools service extension 桥。
 ///
-/// 注册 6 类 `ext.fluxdo.cookie.*` service extensions 供
+/// 注册 6 类 `ext.unity_discussions.cookie.*` service extensions 供
 /// `extension/devtools/` 子 app（Flutter DevTools Extension）通过
 /// vm_service 调用。
 ///
@@ -26,7 +27,7 @@ class CookieDevtoolsExtension {
   CookieDevtoolsExtension._();
   static final CookieDevtoolsExtension instance = CookieDevtoolsExtension._();
 
-  static const String _prefix = 'ext.fluxdo.cookie';
+  static const String _prefix = 'ext.unity_discussions.cookie';
 
   /// SweepEvent 桥接订阅，登出时 cancel 避免泄漏（实际上 Sentinel 是单例，
   /// 主进程生命周期内只订阅一次）。
@@ -41,10 +42,7 @@ class CookieDevtoolsExtension {
 
     developer.registerExtension('$_prefix.dump', _handleDump);
     developer.registerExtension('$_prefix.sweep', _handleSweep);
-    developer.registerExtension(
-      '$_prefix.nuclearReset',
-      _handleNuclearReset,
-    );
+    developer.registerExtension('$_prefix.nuclearReset', _handleNuclearReset);
     developer.registerExtension(
       '$_prefix.invalidatePriming',
       _handleInvalidatePriming,
@@ -53,7 +51,9 @@ class CookieDevtoolsExtension {
     developer.registerExtension('$_prefix.criticalNames', _handleCriticalNames);
 
     // 桥接 SweepEvent 到 developer.postEvent (DevTool 可订阅)
-    _sweepEventSub = SessionCookieSentinel.instance.events.listen(_postSweepEvent);
+    _sweepEventSub = SessionCookieSentinel.instance.events.listen(
+      _postSweepEvent,
+    );
 
     debugPrint('[CookieDevtoolsExtension] 已注册 6 个 service extensions');
   }
@@ -70,7 +70,7 @@ class CookieDevtoolsExtension {
   // Service extension handlers
   // ---------------------------------------------------------------------------
 
-  /// `ext.fluxdo.cookie.dump` — 返回 jar + WV cookie 完整快照。
+  /// `ext.unity_discussions.cookie.dump` — 返回 jar + WV cookie 完整快照。
   ///
   /// 可选参数 `url`：默认为 `AppConstants.baseUrl`。
   Future<developer.ServiceExtensionResponse> _handleDump(
@@ -86,7 +86,7 @@ class CookieDevtoolsExtension {
     }
   }
 
-  /// `ext.fluxdo.cookie.sweep` — 手动触发 sweep。
+  /// `ext.unity_discussions.cookie.sweep` — 手动触发 sweep。
   ///
   /// 参数：
   /// - `url` (必填)：sweep 作用的 URL
@@ -126,7 +126,7 @@ class CookieDevtoolsExtension {
     }
   }
 
-  /// `ext.fluxdo.cookie.nuclearReset` — 手动触发 Nuclear Reset。
+  /// `ext.unity_discussions.cookie.nuclearReset` — 手动触发 Nuclear Reset。
   Future<developer.ServiceExtensionResponse> _handleNuclearReset(
     String method,
     Map<String, String> parameters,
@@ -145,7 +145,7 @@ class CookieDevtoolsExtension {
     }
   }
 
-  /// `ext.fluxdo.cookie.invalidatePriming` — 强制 Priming 重新执行。
+  /// `ext.unity_discussions.cookie.invalidatePriming` — 强制 Priming 重新执行。
   Future<developer.ServiceExtensionResponse> _handleInvalidatePriming(
     String method,
     Map<String, String> parameters,
@@ -158,7 +158,7 @@ class CookieDevtoolsExtension {
     }
   }
 
-  /// `ext.fluxdo.cookie.config` — 当前配置 / 状态。
+  /// `ext.unity_discussions.cookie.config` — 当前配置 / 状态。
   Future<developer.ServiceExtensionResponse> _handleConfig(
     String method,
     Map<String, String> parameters,
@@ -177,7 +177,7 @@ class CookieDevtoolsExtension {
     }
   }
 
-  /// `ext.fluxdo.cookie.criticalNames` — 仅返回 critical cookie 名集合。
+  /// `ext.unity_discussions.cookie.criticalNames` — 仅返回 critical cookie 名集合。
   Future<developer.ServiceExtensionResponse> _handleCriticalNames(
     String method,
     Map<String, String> parameters,
@@ -214,8 +214,9 @@ class CookieDevtoolsExtension {
             'secure': c.secure,
             'httpOnly': c.httpOnly,
             'expiresAt': c.expiresAt?.toIso8601String(),
-            'isCritical':
-                SessionCookieSentinel.criticalCookieNames.contains(c.name),
+            'isCritical': SessionCookieSentinel.criticalCookieNames.contains(
+              c.name,
+            ),
           },
         )
         .toList(growable: false);
@@ -236,32 +237,26 @@ class CookieDevtoolsExtension {
     return {
       'url': url,
       'timestamp': DateTime.now().toIso8601String(),
-      'jar': {
-        'initialized': jar.isInitialized,
-        'cookies': jarSnapshot,
-      },
+      'jar': {'initialized': jar.isInitialized, 'cookies': jarSnapshot},
       'webview': {
         'cookies': wvSnapshot,
         'criticalVariantsCount': criticalVariantsCount,
       },
-      'priming': {
-        'isPrimed': WebViewCookiePriming.instance.isPrimed,
-      },
+      'priming': {'isPrimed': WebViewCookiePriming.instance.isPrimed},
     };
   }
 
   Map<String, dynamic> _cookieInfoToMap(CookieFullInfo c) => {
-        'name': c.name,
-        'valueLength': c.value.length,
-        'domain': c.domain,
-        'path': c.path,
-        'hostOnly': c.isHostOnly,
-        'secure': c.isSecure,
-        'httpOnly': c.isHttpOnly,
-        'expiresMillis': c.expiresMillis,
-        'isCritical':
-            SessionCookieSentinel.criticalCookieNames.contains(c.name),
-      };
+    'name': c.name,
+    'valueLength': c.value.length,
+    'domain': c.domain,
+    'path': c.path,
+    'hostOnly': c.isHostOnly,
+    'secure': c.isSecure,
+    'httpOnly': c.isHttpOnly,
+    'expiresMillis': c.expiresMillis,
+    'isCritical': SessionCookieSentinel.criticalCookieNames.contains(c.name),
+  };
 
   // ---------------------------------------------------------------------------
   // 事件桥接
@@ -269,7 +264,7 @@ class CookieDevtoolsExtension {
 
   /// 把 SweepEvent 转发到 dart:developer postEvent，供 DevTool 监听。
   ///
-  /// DevTool 端通过 `eventStream.where((e) => e.event == 'fluxdo.cookie.sweepEvent')` 监听。
+  /// DevTool 端通过 `eventStream.where((e) => e.event == 'unity_discussions.cookie.sweepEvent')` 监听。
   void _postSweepEvent(SweepEvent event) {
     final payload = <String, dynamic>{
       'type': event.runtimeType.toString(),
@@ -295,14 +290,14 @@ class CookieDevtoolsExtension {
         payload['entryGeneration'] = event.entryGeneration;
         payload['currentGeneration'] = event.currentGeneration;
     }
-    developer.postEvent('fluxdo.cookie.sweepEvent', payload);
+    developer.postEvent('unity_discussions.cookie.sweepEvent', payload);
   }
 
   // ---------------------------------------------------------------------------
   // helpers
   // ---------------------------------------------------------------------------
 
-  String _defaultUrl() => 'https://linux.do';
+  String _defaultUrl() => AppConstants.baseUrl;
 
   developer.ServiceExtensionResponse _okResult(Object data) {
     return developer.ServiceExtensionResponse.result(jsonEncode(data));
