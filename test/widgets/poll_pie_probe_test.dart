@@ -6,10 +6,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:html/parser.dart' as html_parser;
 
-import 'package:fluxdo/l10n/s.dart';
-import 'package:fluxdo/models/topic.dart';
-import 'package:fluxdo/services/local_notification_service.dart';
-import 'package:fluxdo/widgets/content/discourse_html_content/builders/poll_builder.dart';
+import 'package:unity_discussions/l10n/s.dart';
+import 'package:unity_discussions/models/topic.dart';
+import 'package:unity_discussions/services/local_notification_service.dart';
+import 'package:unity_discussions/widgets/content/discourse_html_content/builders/poll_builder.dart';
 
 void main() {
   Post makePost({

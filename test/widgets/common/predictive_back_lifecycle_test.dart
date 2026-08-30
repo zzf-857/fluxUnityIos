@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/common/predictive_back_cupertino_transitions.dart';
+import 'package:unity_discussions/widgets/common/predictive_back_cupertino_transitions.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();

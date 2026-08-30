@@ -74,17 +74,17 @@ class TranscodeSpec {
   final int audioChannels;
 
   Map<String, Object?> toChannelMap() => {
-        'input': input,
-        'output': output,
-        'audioOnly': audioOnly,
-        'audioBitrate': audioBitrate,
-        'videoBitrate': videoBitrate,
-        'videoCodec': videoCodec,
-        'maxHeight': maxHeight,
-        'fps': fps,
-        'audioSampleRate': audioSampleRate,
-        'audioChannels': audioChannels,
-      };
+    'input': input,
+    'output': output,
+    'audioOnly': audioOnly,
+    'audioBitrate': audioBitrate,
+    'videoBitrate': videoBitrate,
+    'videoCodec': videoCodec,
+    'maxHeight': maxHeight,
+    'fps': fps,
+    'audioSampleRate': audioSampleRate,
+    'audioChannels': audioChannels,
+  };
 }
 
 abstract class MediaTranscoder {
@@ -123,7 +123,9 @@ class _ChannelTranscoder extends MediaTranscoder {
   _ChannelTranscoder._();
   static final instance = _ChannelTranscoder._();
 
-  static const _ch = MethodChannel('com.fluxdo/media_transcode');
+  static const _ch = MethodChannel(
+    'com.lilking.unitydiscussions/media_transcode',
+  );
 
   @override
   Future<MediaProbeInfo?> probe(String path) async {
@@ -141,8 +143,7 @@ class _ChannelTranscoder extends MediaTranscoder {
 
   @override
   Future<bool> transcode(TranscodeSpec spec) async {
-    final res =
-        await _ch.invokeMethod<bool>('transcode', spec.toChannelMap());
+    final res = await _ch.invokeMethod<bool>('transcode', spec.toChannelMap());
     return res ?? false;
   }
 

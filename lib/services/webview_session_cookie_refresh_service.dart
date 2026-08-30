@@ -58,7 +58,7 @@ class SessionBootstrapResult {
 /// cookie。native HTTP 无法自行生成这些 cookie，也不应该按名字伪造。
 ///
 /// 这里不加载完整 Discourse/Ember 前端，而是在同源轻量文档中运行站点的
-/// 会话 bootstrap 脚本。当前 linux.do 的 bootstrap 来自 fingerprint 插件:
+/// 会话 bootstrap 脚本。当前站点的 bootstrap 来自 fingerprint 插件:
 /// 动态发现插件包后，只抽出 FingerprintJS 与 endpoint，用 WebView 自己的
 /// JS/网络栈 POST，让服务端自然产生 HttpOnly session cookie。随后全量同步
 /// WebView cookie store 回 CookieJar。
@@ -492,7 +492,7 @@ class WebViewSessionCookieRefreshService {
     }
   }
 
-  /// 在一个已经处于 linux.do origin 的 WebView 中运行会话 bootstrap。
+  /// 在一个已经处于主站 origin 的 WebView 中运行会话 bootstrap。
   ///
   /// 供原生登录对话框复用：登录成功后不需要打开完整站点页面，直接在同一个
   /// 同源 WebView 里跑站点 session bootstrap，再做边界同步。
@@ -513,7 +513,7 @@ class WebViewSessionCookieRefreshService {
       return const SessionBootstrapResult.failure(phase: 'cancelled');
     }
     final handlerName =
-        'fluxdo_session_bootstrap_${DateTime.now().microsecondsSinceEpoch}';
+        'unity_discussions_session_bootstrap_${DateTime.now().microsecondsSinceEpoch}';
     final completer = Completer<Map<String, dynamic>>();
     // 上次 fingerprint 上报 404 → 候选列表/WebView 缓存里的插件 JS 已过期
     // (站点会轮换混淆端点)。本次绕过注入候选、以 no-cache 拉插件 JS,
@@ -555,7 +555,7 @@ class WebViewSessionCookieRefreshService {
       }
       await controller.evaluateJavascript(
         source:
-            'window.__fluxdoFreshPlugin = ${freshPlugin ? 'true' : 'false'};',
+            'window.__unityDiscussionsFreshPlugin = ${freshPlugin ? 'true' : 'false'};',
       );
       if (isCancelled?.call() == true) {
         return const SessionBootstrapResult.failure(phase: 'cancelled');
@@ -653,13 +653,13 @@ document.close();
       // 显式清掉旧值，避免上一次注入残留误导本次（HeadlessWebView 之间不共享
       // window，但 runOnController 也用于复用控制器的登录对话框场景）。
       await controller.evaluateJavascript(
-        source: 'window.__fluxdoPluginCandidates = null;',
+        source: 'window.__unityDiscussionsPluginCandidates = null;',
       );
       return;
     }
     final encoded = jsonEncode(pluginCandidates);
     await controller.evaluateJavascript(
-      source: 'window.__fluxdoPluginCandidates = $encoded;',
+      source: 'window.__unityDiscussionsPluginCandidates = $encoded;',
     );
   }
 
@@ -746,15 +746,15 @@ document.close();
   async function discoverPluginUrls() {
     // 优先用 dart 侧 PreloadedDataService 注入的列表 (来源同一份首页 HTML),
     // 避免 bootstrap 再 fetch 一次首页。无注入时降级到自己拉首页扫描。
-    const injected = Array.isArray(window.__fluxdoPluginCandidates)
-      ? window.__fluxdoPluginCandidates.filter(function(u) { return typeof u === 'string' && u.length > 0; })
+    const injected = Array.isArray(window.__unityDiscussionsPluginCandidates)
+      ? window.__unityDiscussionsPluginCandidates.filter(function(u) { return typeof u === 'string' && u.length > 0; })
       : null;
     if (injected && injected.length) {
       return injected.slice();
     }
 
     const urls = new Set();
-    const response = await fetch('/?__fluxdo_session_bootstrap=' + Date.now(), {
+    const response = await fetch('/?__unity_discussions_session_bootstrap=' + Date.now(), {
       method: 'GET',
       credentials: 'include',
       cache: 'no-store',
@@ -777,7 +777,7 @@ document.close();
   async function findFingerprintPlugin() {
     // dart 侧在上次端点 404 后置位:插件 JS 必须绕过 HTTP 缓存重新拉,
     // 否则 force-cache 会一直命中旧 JS,提取出的过期端点重试也是 404。
-    const freshPlugin = window.__fluxdoFreshPlugin === true;
+    const freshPlugin = window.__unityDiscussionsFreshPlugin === true;
     const candidates = await discoverPluginUrls();
     for (const url of candidates) {
       try {

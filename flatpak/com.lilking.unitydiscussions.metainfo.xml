@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.lilking.unitydiscussions</id>
+  <name>Unity Discussions</name>
+  <summary>Third-party Unity Discussions client built with Flutter</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <launchable type="desktop-id">com.lilking.unitydiscussions.desktop</launchable>
+  <description>
+    <p>Unity Discussions is a third-party Flutter client for the Unity Discussions community.</p>
+  </description>
+  <url type="homepage">https://github.com/zzf-857/fluxUnityIos</url>
+  <url type="bugtracker">https://github.com/zzf-857/fluxUnityIos/issues</url>
+  <content_rating type="oars-1.1"/>
+  <developer id="com.lilking">
+    <name>LilKing</name>
+  </developer>
+  <provides>
+    <binary>unity_discussions</binary>
+  </provides>
+</component>

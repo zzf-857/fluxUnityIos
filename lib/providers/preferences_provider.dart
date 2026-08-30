@@ -103,7 +103,7 @@ class AppPreferences {
   /// 自动填充登录凭证
   final bool autoFillLogin;
 
-  /// 自动识别剪贴板中的 Linux.do 话题链接
+  /// 自动识别剪贴板中的 Unity Discussions 话题链接
   final bool clipboardTopicLinkDetection;
 
   /// 话题关键词过滤列表（原样存储，仅 trim 去重去空，保留用户输入大小写以便回显）
@@ -181,11 +181,6 @@ class AppPreferences {
 
   /// AI 翻译使用的模型 key（providerId:modelId）。
   final String? aiTranslationModelKey;
-
-  /// hcaptcha 验证 POST endpoint 覆盖。null = 用内置 fallback 列表 (尝试
-  /// `/captcha/hcaptcha/create.json` → `/hcaptcha/create.json`)。
-  /// 站长改 mount path 时不发版即可改这里。
-  final String? hcaptchaCreateEndpoint;
 
   /// 对话框背景高斯模糊
   final bool dialogBlur;
@@ -288,7 +283,6 @@ class AppPreferences {
     this.aiTranslationEnabled = true,
     this.aiTranslationTargetLanguage,
     this.aiTranslationModelKey,
-    this.hcaptchaCreateEndpoint,
     required this.dialogBlur,
     this.showSignatures = false,
     this.adaptiveSignatureFrameRate = true,
@@ -344,7 +338,6 @@ class AppPreferences {
     bool? aiTranslationEnabled,
     Object? aiTranslationTargetLanguage = _unset,
     Object? aiTranslationModelKey = _unset,
-    Object? hcaptchaCreateEndpoint = _unset,
     bool? dialogBlur,
     bool? showSignatures,
     bool? adaptiveSignatureFrameRate,
@@ -409,9 +402,6 @@ class AppPreferences {
       aiTranslationModelKey: identical(aiTranslationModelKey, _unset)
           ? this.aiTranslationModelKey
           : aiTranslationModelKey as String?,
-      hcaptchaCreateEndpoint: identical(hcaptchaCreateEndpoint, _unset)
-          ? this.hcaptchaCreateEndpoint
-          : hcaptchaCreateEndpoint as String?,
       dialogBlur: dialogBlur ?? this.dialogBlur,
       showSignatures: showSignatures ?? this.showSignatures,
       adaptiveSignatureFrameRate:
@@ -484,8 +474,6 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   static const String _aiTranslationTargetLanguageKey =
       'pref_ai_translation_target_language';
   static const String _aiTranslationModelPrefKey = 'pref_ai_translation_model';
-  static const String _hcaptchaCreateEndpointKey =
-      'pref_hcaptcha_create_endpoint';
   static const String _dialogBlurKey = 'pref_dialog_blur';
   static const String _showSignaturesKey = 'pref_show_signatures';
   static const String _adaptiveSignatureFrameRateKey =
@@ -521,7 +509,7 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
   static const String _topicCardStyleKey = 'pref_topic_card_style';
 
   static const _crashlyticsChannel = MethodChannel(
-    'com.github.lingyan000.fluxdo/crashlytics',
+    'com.lilking.unitydiscussions/crashlytics',
   );
 
   PreferencesNotifier(this._prefs)
@@ -565,7 +553,6 @@ class PreferencesNotifier extends StateNotifier<AppPreferences> {
             _aiTranslationTargetLanguageKey,
           ),
           aiTranslationModelKey: _prefs.getString(_aiTranslationModelPrefKey),
-          hcaptchaCreateEndpoint: _prefs.getString(_hcaptchaCreateEndpointKey),
           dialogBlur: _prefs.getBool(_dialogBlurKey) ?? true,
           showSignatures: _prefs.getBool(_showSignaturesKey) ?? false,
           adaptiveSignatureFrameRate:

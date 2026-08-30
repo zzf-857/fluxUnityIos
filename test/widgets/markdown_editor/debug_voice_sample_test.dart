@@ -8,8 +8,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/markdown_editor/debug_voice_sample.dart';
-import 'package:fluxdo/widgets/markdown_editor/voice_recorder_sheet.dart';
+import 'package:unity_discussions/widgets/markdown_editor/debug_voice_sample.dart';
+import 'package:unity_discussions/widgets/markdown_editor/voice_recorder_sheet.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 class _FakePathProvider extends PathProviderPlatform {

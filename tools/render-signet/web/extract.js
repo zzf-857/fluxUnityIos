@@ -1,4 +1,4 @@
-// FluxDO 屏幕标识印记提取 · 浏览器 Web Worker 版
+// Unity Discussions 屏幕标识印记提取 · 浏览器 Web Worker 版
 // 算法与 tools/render-signet/extract.py 逐行对应,常量必须与
 // lib/widgets/render_signet/render_signet_codec.dart 保持一致。
 // 渲染端 modulate+plus 双笔混合只动 B 通道(ΔB = DELTA·(1-2B/255),

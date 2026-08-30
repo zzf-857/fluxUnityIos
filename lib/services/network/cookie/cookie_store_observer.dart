@@ -12,7 +12,8 @@ import 'session_cookie_sentinel.dart';
 ///
 /// 工作流:
 /// 1. macOS/iOS native 端注册 `WKHTTPCookieStoreObserver`,
-///    cookie 变化时通过 channel `com.fluxdo/cookie_observer` 推送
+///    cookie 变化时通过 channel
+///    `com.lilking.unitydiscussions/cookie_observer` 推送
 ///    `onCookiesChanged` 事件
 /// 2. 本服务监听该事件,debounce 500ms 后对所有已知 url 跑 sweepAll
 /// 3. native 端在我们自己 setCookie/delete 时通过 internalWriteCount
@@ -23,7 +24,9 @@ class CookieStoreObserver {
   CookieStoreObserver._();
   static final CookieStoreObserver instance = CookieStoreObserver._();
 
-  static const _channel = MethodChannel('com.fluxdo/cookie_observer');
+  static const _channel = MethodChannel(
+    'com.lilking.unitydiscussions/cookie_observer',
+  );
   static const Duration _debounceWindow = Duration(milliseconds: 500);
 
   bool _attached = false;
@@ -100,8 +103,7 @@ class CookieStoreObserver {
         final results = await SessionCookieSentinel.instance.sweepAll(url);
         final mismatch = results
             .where(
-              (r) => r.variantsBefore != r.variantsAfter ||
-                  r.variantsAfter > 1,
+              (r) => r.variantsBefore != r.variantsAfter || r.variantsAfter > 1,
             )
             .toList();
         if (mismatch.isNotEmpty) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/common/predictive_back_cupertino_transitions.dart';
+import 'package:unity_discussions/widgets/common/predictive_back_cupertino_transitions.dart';
 
 /// 差异点 8:连划场景。上一次 pop 退场动画未播完时快速再划,
 /// popGestureEnabled 因 !animation.isCompleted 全员拒绝 → 引擎

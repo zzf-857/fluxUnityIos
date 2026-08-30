@@ -11,7 +11,7 @@
 // 窗口级渲染帧标识印记层(Windows Composition 后端)。
 //
 // Dart 侧(lib/widgets/render_signet/)是编码单一真相:两张 RGBA 图块经
-// `com.fluxdo/render_signet` 通道下发,这里只做「平铺 + 混合」——
+// `com.lilking.unitydiscussions/render_signet` 通道下发,这里只做「平铺 + 混合」——
 // DesktopWindowTarget(topmost) 上两个 SpriteVisual,各挂一个
 // D2D1 Blend 效果刷(Multiply ≙ modulate 笔、LinearDodge ≙ plus 笔,
 // 先乘后加顺序契约与 Dart painter 一致),背景输入为 BackdropBrush。

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/utils/number_utils.dart';
+import 'package:unity_discussions/utils/number_utils.dart';
 
 void main() {
   group('NumberUtils.formatSignedInt', () {

@@ -21,11 +21,11 @@ pnpm test   # node 冒烟测试，覆盖 22 个 feature fixture
 ## 运行时 API（bundle 挂在 globalThis）
 
 ```js
-__fluxdoCook.init(optJsonString)  // 注入站点数据建 engine，返回 "ok"
-__fluxdoCook.cook(rawMarkdown)    // → cooked HTML
-__fluxdoCook.seedOnebox(url, html)              // 块级 onebox 结果灌缓存
-__fluxdoCook.seedInlineOnebox(url, title, cls)  // 行内 onebox 标题灌缓存
-__fluxdoCook.isReady()            // → bool
+__unityDiscussionsCook.init(optJsonString)  // 注入站点数据建 engine，返回 "ok"
+__unityDiscussionsCook.cook(rawMarkdown)    // → cooked HTML
+__unityDiscussionsCook.seedOnebox(url, html)              // 块级 onebox 结果灌缓存
+__unityDiscussionsCook.seedInlineOnebox(url, title, cls)  // 行内 onebox 标题灌缓存
+__unityDiscussionsCook.isReady()            // → bool
 ```
 
 `optJsonString` 由 Dart 侧 `DiscourseCookService` 从 PreloadedDataService

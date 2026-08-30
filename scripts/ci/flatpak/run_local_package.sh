@@ -4,10 +4,10 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
-ARTIFACT_PATH="${PROJECT_ROOT}/.artifacts/flatpak/fluxdo-flatpak-source-tree.tar.gz"
+ARTIFACT_PATH="${PROJECT_ROOT}/.artifacts/flatpak/unity-discussions-flatpak-source-tree.tar.gz"
 CONTAINER_IMAGE="${FLATPAK_CI_IMAGE:-ghcr.io/flathub-infra/flatpak-github-actions:gnome-48}"
-OUTPUT_BUNDLE="${PROJECT_ROOT}/fluxdo-linux-x86_64.flatpak"
-WPE_LAYER_ASSET="fluxdo-flatpak-wpe-layer-gnome48-x86_64.tar.zst"
+OUTPUT_BUNDLE="${PROJECT_ROOT}/unity-discussions-linux-x86_64.flatpak"
+WPE_LAYER_ASSET="unity-discussions-flatpak-wpe-layer-gnome48-x86_64.tar.zst"
 WPE_LAYER_VERSION_FILE="${PROJECT_ROOT}/flatpak/wpe-layer.version"
 
 detect_github_repo() {
@@ -24,7 +24,7 @@ detect_github_repo() {
     return
   fi
 
-  printf '%s\n' "Lingyan000/fluxdo"
+  printf '%s\n' "zzf-857/fluxUnityIos"
 }
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -51,7 +51,7 @@ cleanup_generated_artifacts() {
   docker run --rm \
     -v "${PROJECT_ROOT}:/workspace" \
     "${CONTAINER_IMAGE}" \
-    sh -lc 'rm -rf /workspace/flatpak/stage/source-tree /workspace/flatpak/stage/wpe-layer /workspace/flatpak_app /workspace/repo /workspace/fluxdo-linux-x86_64.flatpak'
+    sh -lc 'rm -rf /workspace/flatpak/stage/source-tree /workspace/flatpak/stage/wpe-layer /workspace/flatpak_app /workspace/repo /workspace/unity-discussions-linux-x86_64.flatpak'
 }
 
 prepare_wpe_layer() {
@@ -118,8 +118,8 @@ docker run --rm --privileged \
       --ccache \
       --verbose \
       flatpak_app \
-      flatpak/com.github.lingyan000.fluxdo.yml
-    flatpak build-bundle repo fluxdo-linux-x86_64.flatpak com.github.lingyan000.fluxdo stable
+      flatpak/com.lilking.unitydiscussions.yml
+    flatpak build-bundle repo unity-discussions-linux-x86_64.flatpak com.lilking.unitydiscussions stable
   '
 
 echo "Flatpak bundle ready:"

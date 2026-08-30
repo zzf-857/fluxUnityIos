@@ -1,13 +1,13 @@
 import 'package:enhanced_cookie_jar/enhanced_cookie_jar.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/network/cookie/raw_cookie_writer_fallback.dart';
+import 'package:unity_discussions/services/network/cookie/raw_cookie_writer_fallback.dart';
 
 void main() {
   group('RawCookieWriterFallback.resolveCookieDomain', () {
     test('host-only Cookie 不传 domain', () {
       final cookie = SetCookieParser.parse(
         '_t=session; Path=/; Secure; HttpOnly',
-        uri: Uri.parse('https://linux.do'),
+        uri: Uri.parse('https://discussions.unity.com'),
       );
 
       expect(
@@ -21,8 +21,8 @@ void main() {
 
     test('仅为显式 Domain Cookie 补前导点', () {
       final cookie = SetCookieParser.parse(
-        'shared=value; Domain=linux.do; Path=/',
-        uri: Uri.parse('https://linux.do'),
+        'shared=value; Domain=discussions.unity.com; Path=/',
+        uri: Uri.parse('https://discussions.unity.com'),
       );
 
       expect(
@@ -30,14 +30,14 @@ void main() {
           hostOnly: cookie.hostOnly,
           domain: cookie.domain,
         ),
-        '.linux.do',
+        '.discussions.unity.com',
       );
       expect(
         RawCookieWriterFallback.resolveCookieDomain(
           hostOnly: false,
-          domain: '.linux.do',
+          domain: '.discussions.unity.com',
         ),
-        '.linux.do',
+        '.discussions.unity.com',
       );
     });
   });

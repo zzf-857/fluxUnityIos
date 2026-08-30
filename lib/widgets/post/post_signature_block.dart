@@ -177,7 +177,7 @@ class _PostSignatureBlockState extends ConsumerState<PostSignatureBlock> {
 /// 域名失效等)折叠为零——分隔线仍在(与网页一致,<hr> 不随图片失败
 /// 消失),不出现裂图占位块。
 ///
-/// 注:曾按"linux.do 下发 COEP: require-corp"做过跨域 CORP/CORS 预检
+/// 注:曾针对站点下发 `COEP: require-corp` 的情况做过跨域 CORP/CORS 预检
 /// 闸门,后证伪——那个响应头取自 Cloudflare challenge 盾页而非真实
 /// 页面(x-archive-orig-cf-mitigated: challenge),真实页面无 COEP,
 /// 第三方签名图网页可正常显示。已撤销,勿再按盾页响应头归因站点配置。

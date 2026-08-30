@@ -25,7 +25,7 @@ const Duration _kOtpWindow = Duration(minutes: 10);
 
 /// 防截屏通道(Android FLAG_SECURE;其余平台 no-op)。
 const MethodChannel _secureScreenChannel = MethodChannel(
-  'com.github.lingyan000.fluxdo/browser',
+  'com.lilking.unitydiscussions/browser',
 );
 
 Future<void> _setSecureScreen(bool secure) async {
@@ -332,9 +332,7 @@ class _QrLoginPanelState extends State<_QrLoginPanel> {
           onPressed: _confirmAndGenerate,
           icon: const Icon(Symbols.qr_code_rounded),
           label: Text(context.l10n.login_qrGenerateAction),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-          ),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
       ],
     );

@@ -120,8 +120,8 @@ class SelfHealingInterceptor extends Interceptor {
     }
 
     // 自愈只适用于 Discourse 主站会话 cookie (_t/_forum_session)。
-    // CDK/LDC 等业务子域的 401 代表各自 OAuth 授权态失效，重试主站
-    // session 修复没有意义，还会把一次过期放大成多次 user-info 请求。
+    // 子域请求的 401 不属于主站会话故障，重试主站 session 修复没有意义，
+    // 还会把一次失败放大成多次请求。
     if (response.requestOptions.uri.host.toLowerCase() !=
         CookieJarService.appBaseHost) {
       return false;

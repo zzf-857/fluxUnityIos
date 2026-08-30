@@ -11,8 +11,8 @@
 // 3) 'window.error' / 'unhandledrejection' — 兜底捕获 uncaught 错误。
 //    跨域脚本错误会被 WebKit sanitize 成 "Script error." + null，但同源错误完整。
 (function () {
-  if (window.__fluxdoErrHooked) return;
-  window.__fluxdoErrHooked = true;
+  if (window.__unityDiscussionsErrHooked) return;
+  window.__unityDiscussionsErrHooked = true;
 
   var errCount = 0;
   var ERR_MAX = 30;

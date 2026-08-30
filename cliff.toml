@@ -35,7 +35,7 @@ trim = true
 render_always = true
 postprocessors = [
     # 把裸 close/fix/resolve #N 转成 issue 链接
-    { pattern = '(?i)\b(close[sd]?|fix(es|ed)?|resolve[sd]?)\s+#(\d+)', replace = "$1 [#$3](https://github.com/lingyan000/fluxdo/issues/$3)" },
+    { pattern = '(?i)\b(close[sd]?|fix(es|ed)?|resolve[sd]?)\s+#(\d+)', replace = "$1 [#$3](https://github.com/zzf-857/fluxUnityIos/issues/$3)" },
 ]
 
 [git]
@@ -100,5 +100,5 @@ commit_parsers = [
 link_parsers = []
 
 [remote.github]
-owner = "lingyan000"
-repo = "fluxdo"
+owner = "zzf-857"
+repo = "fluxUnityIos"

@@ -7,10 +7,10 @@ Future<void> main() async {
     store: FileCookieStore('.dart_tool/example_enhanced_cookie_jar'),
   );
 
-  final uri = Uri.parse('https://linux.do/latest');
+  final uri = Uri.parse('https://discussions.unity.com/latest');
   await jar.saveFromResponse(uri, [
     Cookie('_t', 'token')
-      ..domain = '.linux.do'
+      ..domain = '.discussions.unity.com'
       ..path = '/'
       ..secure = true
       ..httpOnly = true,

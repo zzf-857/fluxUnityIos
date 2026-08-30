@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/common/predictive_back_cupertino_transitions.dart';
+import 'package:unity_discussions/widgets/common/predictive_back_cupertino_transitions.dart';
 
 /// Hero 路由 × 预测返回:useSharedElementPreview: false 时路由仍认领
 /// 手势(HeroController 只为 user gesture 转场启动飞行),视觉走

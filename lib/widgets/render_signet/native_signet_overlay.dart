@@ -31,7 +31,9 @@ class NativeSignetOverlay {
 
   static final NativeSignetOverlay instance = NativeSignetOverlay._();
 
-  static const _channel = MethodChannel('com.fluxdo/render_signet');
+  static const _channel = MethodChannel(
+    'com.lilking.unitydiscussions/render_signet',
+  );
 
   int? _wantId;
   double _wantDpr = 1.0;

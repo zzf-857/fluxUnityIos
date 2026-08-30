@@ -25,12 +25,14 @@ void main() {
 
     test('domain cookie matches subdomain requests', () async {
       await jar.saveFromSetCookieHeaders(
-        Uri.parse('https://linux.do'),
-        ['cf_clearance=abc; Domain=.linux.do; Path=/; Secure; HttpOnly'],
+        Uri.parse('https://discussions.unity.com'),
+        [
+          'cf_clearance=abc; Domain=.discussions.unity.com; Path=/; Secure; HttpOnly'
+        ],
       );
 
       final cookies = await jar.loadForRequest(
-        Uri.parse('https://connect.linux.do/oauth2/authorize'),
+        Uri.parse('https://connect.discussions.unity.com/oauth2/authorize'),
       );
 
       expect(cookies.map((e) => e.name), contains('cf_clearance'));
@@ -38,15 +40,16 @@ void main() {
 
     test('host-only cookie only matches exact host', () async {
       await jar.saveFromSetCookieHeaders(
-        Uri.parse('https://connect.linux.do/oauth2/authorize'),
+        Uri.parse('https://connect.discussions.unity.com/oauth2/authorize'),
         ['auth.session-token=token123; Path=/; Secure; HttpOnly; SameSite=Lax'],
       );
 
       final exactHostCookies = await jar.loadForRequest(
-        Uri.parse('https://connect.linux.do/discourse/sso_callback'),
+        Uri.parse(
+            'https://connect.discussions.unity.com/discourse/sso_callback'),
       );
       final siblingHostCookies = await jar.loadForRequest(
-        Uri.parse('https://cdk.linux.do/callback'),
+        Uri.parse('https://cdk.discussions.unity.com/callback'),
       );
 
       expect(
@@ -60,20 +63,21 @@ void main() {
     test('invalid cookie values are encoded when converted to io.Cookie',
         () async {
       await jar.saveCanonicalCookies(
-        Uri.parse('https://linux.do'),
+        Uri.parse('https://discussions.unity.com'),
         [
           CanonicalCookie(
             name: 'g_state',
             value: '{"i_l":0,"i_ll":1774544311822}',
-            domain: 'linux.do',
+            domain: 'discussions.unity.com',
             path: '/',
-            originUrl: 'https://linux.do',
+            originUrl: 'https://discussions.unity.com',
             hostOnly: false,
           ),
         ],
       );
 
-      final cookies = await jar.loadForRequest(Uri.parse('https://linux.do'));
+      final cookies =
+          await jar.loadForRequest(Uri.parse('https://discussions.unity.com'));
       final gState = cookies.firstWhere((e) => e.name == 'g_state');
 
       expect(gState.value, startsWith('~enc~'));
@@ -87,30 +91,30 @@ void main() {
       test('A1.1: hostOnly=false → hostOnly=true 替换，不共存', () async {
         // 先存 domain cookie (hostOnly=false)
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'old',
-              domain: '.linux.do',
+              domain: '.discussions.unity.com',
               path: '/',
               hostOnly: false,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         // 再存 host-only cookie (hostOnly=true)
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'new',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -124,29 +128,29 @@ void main() {
 
       test('A1.2: hostOnly=true → hostOnly=false 替换', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'host_only',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'domain',
-              domain: '.linux.do',
+              domain: '.discussions.unity.com',
               path: '/',
               hostOnly: false,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -160,29 +164,29 @@ void main() {
 
       test('A1.3: 不同 domain 不互相覆盖', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'main',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://cdn.linux.do'),
+          Uri.parse('https://cdn.discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'cdn',
-              domain: 'cdn.linux.do',
+              domain: 'cdn.discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://cdn.linux.do',
+              originUrl: 'https://cdn.discussions.unity.com',
             ),
           ],
         );
@@ -194,27 +198,27 @@ void main() {
 
       test('A1.4: 不同 path 不互相覆盖', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: 'sid',
               value: 'root',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do/forum'),
+          Uri.parse('https://discussions.unity.com/forum'),
           [
             CanonicalCookie(
               name: 'sid',
               value: 'forum',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/forum',
-              originUrl: 'https://linux.do/forum',
+              originUrl: 'https://discussions.unity.com/forum',
             ),
           ],
         );
@@ -226,29 +230,29 @@ void main() {
 
       test('A1.5: 不同 partitionKey 不互相覆盖（CHIPS）', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'no_pk',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               partitionKey: null,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'with_pk',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               partitionKey: 'https://other.com',
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -260,29 +264,29 @@ void main() {
 
       test('A1.6: 完全相同 storageKey 正常覆盖', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'old',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'new',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -299,31 +303,32 @@ void main() {
     // =========================================================================
 
     group('domain 归一化', () {
-      test('A2.5: .linux.do 和 linux.do 视为同一域名', () async {
+      test('A2.5: .discussions.unity.com 和 discussions.unity.com 视为同一域名',
+          () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'with_dot',
-              domain: '.linux.do',
+              domain: '.discussions.unity.com',
               path: '/',
               hostOnly: false,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: '_t',
               value: 'without_dot',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -336,20 +341,20 @@ void main() {
 
       test('WebView 同值快照不把 domain cookie 降级成 host-only', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
-            'linux_do_cdk_session_id=token; Domain=.linux.do; Path=/; Secure; SameSite=Lax',
+            'unity_discussions_session_id=token; Domain=.discussions.unity.com; Path=/; Secure; SameSite=Lax',
           ],
           trusted: true,
         );
 
         await jar.saveFromCdpCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             {
-              'name': 'linux_do_cdk_session_id',
+              'name': 'unity_discussions_session_id',
               'value': 'token',
-              'domain': 'linux.do',
+              'domain': 'discussions.unity.com',
               'path': '/',
               'secure': true,
               'sameSite': 'Lax',
@@ -360,10 +365,10 @@ void main() {
 
         final all = await jar.readAllCookies();
         final cdk = all.singleWhere(
-          (cookie) => cookie.name == 'linux_do_cdk_session_id',
+          (cookie) => cookie.name == 'unity_discussions_session_id',
         );
         expect(cdk.hostOnly, isFalse);
-        expect(cdk.domain, '.linux.do');
+        expect(cdk.domain, '.discussions.unity.com');
       });
     });
 
@@ -374,29 +379,32 @@ void main() {
     group('saveFromResponse hostOnly 解析', () {
       test('A4.1: domain=null → hostOnly=true', () async {
         final cookie = Cookie('_t', 'token')..path = '/';
-        await jar.saveFromResponse(Uri.parse('https://linux.do'), [cookie]);
+        await jar.saveFromResponse(
+            Uri.parse('https://discussions.unity.com'), [cookie]);
 
         final all = await jar.readAllCookies();
         final t = all.firstWhere((c) => c.name == '_t');
         expect(t.hostOnly, true);
       });
 
-      test('A4.2: domain=".linux.do" → hostOnly=false', () async {
+      test('A4.2: domain=".discussions.unity.com" → hostOnly=false', () async {
         final cookie = Cookie('_t', 'token')
-          ..domain = '.linux.do'
+          ..domain = '.discussions.unity.com'
           ..path = '/';
-        await jar.saveFromResponse(Uri.parse('https://linux.do'), [cookie]);
+        await jar.saveFromResponse(
+            Uri.parse('https://discussions.unity.com'), [cookie]);
 
         final all = await jar.readAllCookies();
         final t = all.firstWhere((c) => c.name == '_t');
         expect(t.hostOnly, false);
       });
 
-      test('A4.3: domain="linux.do" → hostOnly=false', () async {
+      test('A4.3: domain="discussions.unity.com" → hostOnly=false', () async {
         final cookie = Cookie('_t', 'token')
-          ..domain = 'linux.do'
+          ..domain = 'discussions.unity.com'
           ..path = '/';
-        await jar.saveFromResponse(Uri.parse('https://linux.do'), [cookie]);
+        await jar.saveFromResponse(
+            Uri.parse('https://discussions.unity.com'), [cookie]);
 
         final all = await jar.readAllCookies();
         final t = all.firstWhere((c) => c.name == '_t');
@@ -407,7 +415,8 @@ void main() {
         final cookie = Cookie('_t', 'token')
           ..domain = ''
           ..path = '/';
-        await jar.saveFromResponse(Uri.parse('https://linux.do'), [cookie]);
+        await jar.saveFromResponse(
+            Uri.parse('https://discussions.unity.com'), [cookie]);
 
         final all = await jar.readAllCookies();
         final t = all.firstWhere((c) => c.name == '_t');
@@ -422,24 +431,24 @@ void main() {
     group('loadForRequest 匹配', () {
       test('A3.1: host-only cookie 不匹配子域名', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           ['_t=token; Path=/; Secure; HttpOnly'],
         );
 
         final cookies = await jar.loadForRequest(
-          Uri.parse('https://cdn.linux.do/image.png'),
+          Uri.parse('https://cdn.discussions.unity.com/image.png'),
         );
         expect(cookies.map((e) => e.name), isNot(contains('_t')));
       });
 
       test('A3.3: host-only cookie 精确匹配主域名', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           ['_t=token; Path=/; Secure; HttpOnly'],
         );
 
         final cookies = await jar.loadForRequest(
-          Uri.parse('https://linux.do/latest.json'),
+          Uri.parse('https://discussions.unity.com/latest.json'),
         );
         expect(cookies.map((e) => e.name), contains('_t'));
       });
@@ -447,21 +456,21 @@ void main() {
       test('A3.4: 过期 cookie 不返回', () async {
         final pastDate = DateTime.now().subtract(const Duration(days: 1));
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: 'expired',
               value: 'old',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               expiresAt: pastDate,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         final cookies = await jar.loadForRequest(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
         );
         expect(cookies.map((e) => e.name), isNot(contains('expired')));
       });
@@ -475,14 +484,14 @@ void main() {
       test('A5.1: session cookie 不持久化', () async {
         // 无 expires 的 cookie 是 session cookie
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: 'session',
               value: 'temp',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -498,15 +507,15 @@ void main() {
 
       test('A5.2: persistent cookie 持久化', () async {
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: 'persist',
               value: 'keep',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               expiresAt: DateTime.now().add(const Duration(days: 30)),
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -521,15 +530,15 @@ void main() {
       test('A5.3: 文件损坏容错', () async {
         // 写入一个合法 cookie
         await jar.saveCanonicalCookies(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             CanonicalCookie(
               name: 'test',
               value: 'ok',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               expiresAt: DateTime.now().add(const Duration(days: 1)),
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
@@ -556,7 +565,7 @@ void main() {
     test('redirect oauth cookie stays available for same host', () async {
       await jar.saveFromSetCookieHeaders(
         Uri.parse(
-          'https://connect.linux.do/oauth2/authorize?client_id=test',
+          'https://connect.discussions.unity.com/oauth2/authorize?client_id=test',
         ),
         [
           'auth.session-token=oauth-token; Path=/; Secure; HttpOnly; SameSite=Lax',
@@ -564,7 +573,7 @@ void main() {
       );
 
       final cookies = await jar.loadForRequest(
-        Uri.parse('https://connect.linux.do/oauth2/approve/test'),
+        Uri.parse('https://connect.discussions.unity.com/oauth2/approve/test'),
       );
 
       expect(
@@ -578,14 +587,16 @@ void main() {
     });
     test('saveFromResponse domain cookie → loadForRequest 能读到', () async {
       final cookie = Cookie('_t', 'token123')
-        ..domain = '.linux.do'
+        ..domain = '.discussions.unity.com'
         ..path = '/'
         ..secure = false
         ..httpOnly = false;
 
-      await jar.saveFromResponse(Uri.parse('https://linux.do'), [cookie]);
+      await jar.saveFromResponse(
+          Uri.parse('https://discussions.unity.com'), [cookie]);
 
-      final loaded = await jar.loadForRequest(Uri.parse('https://linux.do'));
+      final loaded =
+          await jar.loadForRequest(Uri.parse('https://discussions.unity.com'));
       expect(loaded.any((c) => c.name == '_t'), true,
           reason: '_t should be loadable');
     });
@@ -597,33 +608,34 @@ void main() {
     group('deleteByName', () {
       test('删除未过期的持久 cookie（过期写入方式会被新鲜度仲裁跳过的场景）', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
-            'cf_clearance=token; Domain=.linux.do; Path=/; Secure; HttpOnly; Max-Age=31536000',
+            'cf_clearance=token; Domain=.discussions.unity.com; Path=/; Secure; HttpOnly; Max-Age=31536000',
           ],
           trusted: true,
         );
 
         final removed = await jar.deleteByName(
-            Uri.parse('https://linux.do'), 'cf_clearance');
+            Uri.parse('https://discussions.unity.com'), 'cf_clearance');
 
         expect(removed, 1);
-        final cookies = await jar.loadForRequest(Uri.parse('https://linux.do'));
+        final cookies = await jar
+            .loadForRequest(Uri.parse('https://discussions.unity.com'));
         expect(cookies.map((e) => e.name), isNot(contains('cf_clearance')));
       });
 
       test('同站子域上的同名 cookie 一并删除', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://connect.linux.do'),
+          Uri.parse('https://connect.discussions.unity.com'),
           ['_t=sub; Path=/; Max-Age=3600'],
         );
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           ['_t=main; Path=/; Max-Age=3600'],
         );
 
-        final removed =
-            await jar.deleteByName(Uri.parse('https://linux.do'), '_t');
+        final removed = await jar.deleteByName(
+            Uri.parse('https://discussions.unity.com'), '_t');
 
         expect(removed, 2);
         expect(await jar.readAllCookies(), isEmpty);
@@ -631,14 +643,15 @@ void main() {
 
       test('其他名称的 cookie 不受影响', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             '_t=keep; Path=/; Max-Age=3600',
             'cf_clearance=x; Path=/; Max-Age=3600',
           ],
         );
 
-        await jar.deleteByName(Uri.parse('https://linux.do'), 'cf_clearance');
+        await jar.deleteByName(
+            Uri.parse('https://discussions.unity.com'), 'cf_clearance');
 
         final all = await jar.readAllCookies();
         expect(all.map((c) => c.name).toList(), ['_t']);
@@ -648,16 +661,16 @@ void main() {
     group('replaceByNameForSite', () {
       test('原子替换同站相关的同名 cookie，保留其他站点和其他名称', () async {
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           [
             '_t=main; Path=/; Max-Age=3600',
             '_t=path; Path=/u; Max-Age=3600',
-            'cf_clearance=cf; Domain=.linux.do; Path=/; Max-Age=3600',
+            'cf_clearance=cf; Domain=.discussions.unity.com; Path=/; Max-Age=3600',
           ],
           trusted: true,
         );
         await jar.saveFromSetCookieHeaders(
-          Uri.parse('https://connect.linux.do'),
+          Uri.parse('https://connect.discussions.unity.com'),
           ['_t=sub; Path=/; Max-Age=3600'],
           trusted: true,
         );
@@ -668,28 +681,28 @@ void main() {
         );
 
         final removed = await jar.replaceByNameForSite(
-          Uri.parse('https://linux.do'),
+          Uri.parse('https://discussions.unity.com'),
           '_t',
           [
             CanonicalCookie(
               name: '_t',
               value: 'winner',
-              domain: 'linux.do',
+              domain: 'discussions.unity.com',
               path: '/',
               hostOnly: true,
-              originUrl: 'https://linux.do',
+              originUrl: 'https://discussions.unity.com',
             ),
           ],
         );
 
         expect(removed, 3);
         final all = await jar.readAllCookies();
-        final linuxTokens = all
-            .where((c) => c.name == '_t' && c.normalizedDomain == 'linux.do');
-        expect(linuxTokens.length, 1);
-        expect(linuxTokens.single.value, 'winner');
-        expect(linuxTokens.single.hostOnly, true);
-        expect(linuxTokens.single.path, '/');
+        final unityTokens = all.where((c) =>
+            c.name == '_t' && c.normalizedDomain == 'discussions.unity.com');
+        expect(unityTokens.length, 1);
+        expect(unityTokens.single.value, 'winner');
+        expect(unityTokens.single.hostOnly, true);
+        expect(unityTokens.single.path, '/');
         expect(
           all.where(
               (c) => c.name == '_t' && c.normalizedDomain == 'example.com'),
@@ -705,7 +718,7 @@ void main() {
 
     group('写入一致性', () {
       test('同一 tick 并发保存不丢更新（lost update 回归）', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         await Future.wait([
           jar.saveFromSetCookieHeaders(uri, ['a=1; Path=/; Max-Age=3600']),
           jar.saveFromSetCookieHeaders(uri, ['b=2; Path=/; Max-Age=3600']),
@@ -724,7 +737,7 @@ void main() {
       });
 
       test('替换同 key cookie 时继承 creationTime（RFC 6265 §5.3.11.3）', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         await jar.saveFromSetCookieHeaders(
           uri,
           ['_t=old; Path=/; Max-Age=3600'],
@@ -745,7 +758,7 @@ void main() {
       });
 
       test('重复下发相同 Set-Cookie 不触发磁盘重写（脏检查）', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         const header = '_t=tok; Path=/; Expires=Wed, 01 Jan 2098 00:00:00 GMT';
         await jar.saveFromSetCookieHeaders(uri, [header], trusted: true);
 
@@ -767,7 +780,7 @@ void main() {
       });
 
       test('session cookie 刷新不触发磁盘重写', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         await jar.saveFromSetCookieHeaders(
           uri,
           ['_t=tok; Path=/; Max-Age=3600'],
@@ -804,7 +817,7 @@ void main() {
 
     group('reloadPersistedCookies', () {
       test('吸收磁盘新值并保留内存 session cookie', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         await jar.saveFromSetCookieHeaders(
           uri,
           ['_t=old; Path=/; Max-Age=3600', '_forum_session=mem; Path=/'],
@@ -837,14 +850,14 @@ void main() {
 
     group('分区 cookie 去重', () {
       test('同名同域同路径、仅 partitionKey 不同时只发送更新鲜的一条', () async {
-        final uri = Uri.parse('https://linux.do');
+        final uri = Uri.parse('https://discussions.unity.com');
         final now = DateTime.now().toUtc();
         // 旧的非分区 cf_clearance（较早过期）
         await jar.saveFromCdpCookies(uri, [
           {
             'name': 'cf_clearance',
             'value': 'stale-value',
-            'domain': '.linux.do',
+            'domain': '.discussions.unity.com',
             'path': '/',
             'expires':
                 now.add(const Duration(days: 30)).millisecondsSinceEpoch / 1000,
@@ -857,14 +870,14 @@ void main() {
           {
             'name': 'cf_clearance',
             'value': 'fresh-value',
-            'domain': '.linux.do',
+            'domain': '.discussions.unity.com',
             'path': '/',
             'expires':
                 now.add(const Duration(days: 365)).millisecondsSinceEpoch /
                     1000,
             'secure': true,
             'httpOnly': true,
-            'partitionKey': 'https://linux.do',
+            'partitionKey': 'https://discussions.unity.com',
           },
         ]);
 

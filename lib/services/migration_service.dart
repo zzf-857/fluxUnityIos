@@ -80,10 +80,9 @@ class MigrationService {
           final token = await jar.getTToken();
           final cfClearance = await jar.getCfClearance();
           return (token != null && token.isNotEmpty) ||
-              (cfClearance != null && cfClearance.isNotEmpty) ||
-              prefs.getString('linux_do_username')?.isNotEmpty == true;
+              (cfClearance != null && cfClearance.isNotEmpty);
         } catch (_) {
-          return prefs.getString('linux_do_username')?.isNotEmpty == true;
+          return false;
         }
       },
       run: () async {

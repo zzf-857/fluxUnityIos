@@ -3,8 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/widgets/render_signet/render_signet_codec.dart';
-import 'package:fluxdo/widgets/render_signet/render_signet_layer.dart';
+import 'package:unity_discussions/widgets/render_signet/render_signet_codec.dart';
+import 'package:unity_discussions/widgets/render_signet/render_signet_layer.dart';
 
 /// 混合语义像素回读:在纯色底上跑一遍真实 painter(消饱和 srcATop +
 /// 信号 plus 两笔),读回像素逐通道断言不可见性契约:

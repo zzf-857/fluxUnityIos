@@ -110,12 +110,17 @@ class ProxyCertificate {
     }
   }
 
-  static const _proxyCertChannel = MethodChannel('com.fluxdo/proxy_cert');
+  static const _proxyCertChannel = MethodChannel(
+    'com.lilking.unitydiscussions/proxy_cert',
+  );
 
   /// 将 CA 证书发送到原生层，返回是否信任成功
   static Future<bool> _sendCaCertToNative(String pem) async {
     try {
-      final result = await _proxyCertChannel.invokeMethod<bool>('setCaCertPem', pem);
+      final result = await _proxyCertChannel.invokeMethod<bool>(
+        'setCaCertPem',
+        pem,
+      );
       debugPrint('ProxyCertificate: CA cert sent to native, trusted=$result');
       return result ?? false;
     } catch (e) {

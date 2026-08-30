@@ -1718,30 +1718,24 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
     required double borderWidth,
   }) {
     final avatarUrl = _user?.getAvatarUrl(size: 144);
-    final isSquare = isSquareAvatarUrl(avatarUrl);
     return GestureDetector(
       onTap: () {
         if (_user?.getAvatarUrl() != null) {
           final fullUrl = _user!.getAvatarUrl(size: 360);
-          // 与页面头像同参(144)的缩略图作飞行纹理,命中已解码缓存;
-          // 圆形头像飞行中圆↔直角连续插值(方形化账号走圆角 8 插值)
+          // 与页面头像同参(144)的缩略图作飞行纹理,命中已解码缓存。
           final thumbUrl = _user!.getAvatarUrl(size: 144);
-          final sq = isSquareAvatarUrl(thumbUrl);
           ImageViewerPage.open(
             context,
             fullUrl,
             heroTag: 'user_avatar_${_user!.username}',
             thumbnailUrl: thumbUrl,
-            heroSourceCircular: !sq,
-            heroSourceRadius: sq ? 8 : 0,
-            heroSourceFit: sq ? BoxFit.cover : null,
+            heroSourceCircular: true,
           );
         }
       },
       child: Container(
         decoration: BoxDecoration(
-          shape: isSquare ? BoxShape.rectangle : BoxShape.circle,
-          borderRadius: isSquare ? BorderRadius.circular(12) : null,
+          shape: BoxShape.circle,
           border: Border.all(color: borderColor, width: borderWidth),
         ),
         child: AvatarWithFlair(
@@ -2171,37 +2165,23 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
                   final avatarUrl = _user!.getAvatarUrl(
                     size: 360,
                   );
-                  // 与页面头像同参(144)的缩略图作飞行纹理,
-                  // 命中已解码缓存;圆形头像飞行中圆↔直角
-                  // 连续插值(方形化账号走圆角 8 插值)
+                  // 与页面头像同参(144)的缩略图作飞行纹理，命中已解码缓存。
                   final thumbUrl = _user!.getAvatarUrl(size: 144);
-                  final isSquare = isSquareAvatarUrl(thumbUrl);
                   ImageViewerPage.open(
                     context,
                     avatarUrl,
                     heroTag: 'user_avatar_${_user!.username}',
                     thumbnailUrl: thumbUrl,
-                    heroSourceCircular: !isSquare,
-                    heroSourceRadius: isSquare ? 8 : 0,
-                    heroSourceFit: isSquare ? BoxFit.cover : null,
+                    heroSourceCircular: true,
                   );
                 }
               },
               child: Builder(
                 builder: (context) {
-                  // linux.do 站点定制:个别账号头像方形化,外层白边框
-                  // 得跟 SmartAvatar 里的裁切形状对齐,不然会出现
-                  // "图是方的、外层白圈还是圆的"这种两层错位。
                   final avatarUrl = _user?.getAvatarUrl(size: 144);
-                  final isSquare = isSquareAvatarUrl(avatarUrl);
                   return Container(
                     decoration: BoxDecoration(
-                      shape: isSquare
-                          ? BoxShape.rectangle
-                          : BoxShape.circle,
-                      borderRadius: isSquare
-                          ? BorderRadius.circular(8)
-                          : null,
+                      shape: BoxShape.circle,
                       border: Border.all(
                         color: Colors.white,
                         width: 2,

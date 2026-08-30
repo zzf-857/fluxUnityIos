@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/services/qr_login_service.dart';
+import 'package:unity_discussions/services/qr_login_service.dart';
 
 void main() {
   group('QrLoginService payload codec v2', () {
@@ -15,7 +15,7 @@ void main() {
         expiresAt: exp,
       );
       final raw = service.encodePayload(payload);
-      expect(raw.startsWith('fluxdo://qr-login?'), isTrue);
+      expect(raw.startsWith('unitydiscussions://qr-login?'), isTrue);
       expect(raw.contains('k='), isTrue);
       expect(raw.contains('o='), isTrue);
 
@@ -47,14 +47,14 @@ void main() {
       expect(parsed.isExpired, isFalse);
     });
 
-    test('reject non fluxdo scheme and v1 token payload', () {
-      expect(service.parsePayload('https://linux.do/t/1'), isNull);
-      expect(service.parsePayload('fluxdo://topic/1'), isNull);
+    test('reject non unitydiscussions scheme and v1 token payload', () {
+      expect(service.parsePayload('https://example.com/t/1'), isNull);
+      expect(service.parsePayload('unitydiscussions://topic/1'), isNull);
       expect(service.parsePayload('not a uri'), isNull);
       // 旧 v1 `_t` 协议不再接受
       expect(
         service.parsePayload(
-          'fluxdo://qr-login?v=1&t=oldtoken&u=alice&exp=9999999999999',
+          'unitydiscussions://qr-login?v=1&t=oldtoken&u=alice&exp=9999999999999',
         ),
         isNull,
       );

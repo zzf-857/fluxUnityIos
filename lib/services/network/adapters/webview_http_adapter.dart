@@ -332,17 +332,17 @@ document.close();
       (async function() {
         const requestId = ${jsonEncode(requestId)};
         try {
-          window.__fluxdoFetchAborters = window.__fluxdoFetchAborters || {};
-          window.__fluxdoAbortFetch = window.__fluxdoAbortFetch || function(id) {
-            const controller = window.__fluxdoFetchAborters && window.__fluxdoFetchAborters[id];
+          window.__unityDiscussionsFetchAborters = window.__unityDiscussionsFetchAborters || {};
+          window.__unityDiscussionsAbortFetch = window.__unityDiscussionsAbortFetch || function(id) {
+            const controller = window.__unityDiscussionsFetchAborters && window.__unityDiscussionsFetchAborters[id];
             if (controller) {
               controller.abort();
-              delete window.__fluxdoFetchAborters[id];
+              delete window.__unityDiscussionsFetchAborters[id];
             }
           };
 
           const controller = new AbortController();
-          window.__fluxdoFetchAborters[requestId] = controller;
+          window.__unityDiscussionsFetchAborters[requestId] = controller;
 
           const fetchOptions = {
             method: ${jsonEncode(method)},
@@ -378,8 +378,8 @@ document.close();
             result: JSON.stringify({ok: false, error: e.toString()})
           });
         } finally {
-          if (window.__fluxdoFetchAborters) {
-            delete window.__fluxdoFetchAborters[requestId];
+          if (window.__unityDiscussionsFetchAborters) {
+            delete window.__unityDiscussionsFetchAborters[requestId];
           }
         }
       })();
@@ -543,19 +543,19 @@ document.close();
         const requestId = ${jsonEncode(requestId)};
         let responsePort = null;
         try {
-          responsePort = await window.__fluxdoTakeBinaryResponsePort(requestId);
+          responsePort = await window.__unityDiscussionsTakeBinaryResponsePort(requestId);
 
-          window.__fluxdoFetchAborters = window.__fluxdoFetchAborters || {};
-          window.__fluxdoAbortFetch = window.__fluxdoAbortFetch || function(id) {
-            const controller = window.__fluxdoFetchAborters && window.__fluxdoFetchAborters[id];
+          window.__unityDiscussionsFetchAborters = window.__unityDiscussionsFetchAborters || {};
+          window.__unityDiscussionsAbortFetch = window.__unityDiscussionsAbortFetch || function(id) {
+            const controller = window.__unityDiscussionsFetchAborters && window.__unityDiscussionsFetchAborters[id];
             if (controller) {
               controller.abort();
-              delete window.__fluxdoFetchAborters[id];
+              delete window.__unityDiscussionsFetchAborters[id];
             }
           };
 
           const controller = new AbortController();
-          window.__fluxdoFetchAborters[requestId] = controller;
+          window.__unityDiscussionsFetchAborters[requestId] = controller;
 
           const fetchOptions = {
             method: ${jsonEncode(method)},
@@ -626,8 +626,8 @@ document.close();
             });
           }
         } finally {
-          if (window.__fluxdoFetchAborters) {
-            delete window.__fluxdoFetchAborters[requestId];
+          if (window.__unityDiscussionsFetchAborters) {
+            delete window.__unityDiscussionsFetchAborters[requestId];
           }
         }
       })();
@@ -786,7 +786,7 @@ document.close();
 
     await controller.postWebMessage(
       message: WebMessage(
-        data: '__fluxdo:binary-response:$requestId',
+        data: '__unityDiscussions:binary-response:$requestId',
         ports: [channel.port2],
       ),
       targetOrigin: WebUri(Uri.parse(AppConstants.baseUrl).origin),
@@ -815,23 +815,23 @@ document.close();
     await controller.evaluateJavascript(
       source: '''
         (function() {
-          if (window.__fluxdoBinaryResponseBridgeInstalled) return;
-          window.__fluxdoBinaryResponseBridgeInstalled = true;
-          window.__fluxdoBinaryResponsePorts = new Map();
-          window.__fluxdoBinaryResponseWaiters = new Map();
+          if (window.__unityDiscussionsBinaryResponseBridgeInstalled) return;
+          window.__unityDiscussionsBinaryResponseBridgeInstalled = true;
+          window.__unityDiscussionsBinaryResponsePorts = new Map();
+          window.__unityDiscussionsBinaryResponseWaiters = new Map();
 
-          window.__fluxdoTakeBinaryResponsePort = function(requestId) {
-            var existing = window.__fluxdoBinaryResponsePorts.get(requestId);
+          window.__unityDiscussionsTakeBinaryResponsePort = function(requestId) {
+            var existing = window.__unityDiscussionsBinaryResponsePorts.get(requestId);
             if (existing) {
-              window.__fluxdoBinaryResponsePorts.delete(requestId);
+              window.__unityDiscussionsBinaryResponsePorts.delete(requestId);
               return Promise.resolve(existing);
             }
             return new Promise(function(resolve, reject) {
               var timer = setTimeout(function() {
-                window.__fluxdoBinaryResponseWaiters.delete(requestId);
+                window.__unityDiscussionsBinaryResponseWaiters.delete(requestId);
                 reject(new Error('Binary response port timeout for ' + requestId));
               }, 5000);
-              window.__fluxdoBinaryResponseWaiters.set(requestId, function(port) {
+              window.__unityDiscussionsBinaryResponseWaiters.set(requestId, function(port) {
                 clearTimeout(timer);
                 resolve(port);
               });
@@ -840,21 +840,21 @@ document.close();
 
           window.addEventListener('message', function(event) {
             if (typeof event.data !== 'string' ||
-                !event.data.startsWith('__fluxdo:binary-response:')) {
+                !event.data.startsWith('__unityDiscussions:binary-response:')) {
               return;
             }
 
-            var requestId = event.data.substring('__fluxdo:binary-response:'.length);
+            var requestId = event.data.substring('__unityDiscussions:binary-response:'.length);
             var port = event.ports && event.ports[0];
             if (!port) return;
             if (port.start) port.start();
 
-            var waiter = window.__fluxdoBinaryResponseWaiters.get(requestId);
+            var waiter = window.__unityDiscussionsBinaryResponseWaiters.get(requestId);
             if (waiter) {
-              window.__fluxdoBinaryResponseWaiters.delete(requestId);
+              window.__unityDiscussionsBinaryResponseWaiters.delete(requestId);
               waiter(port);
             } else {
-              window.__fluxdoBinaryResponsePorts.set(requestId, port);
+              window.__unityDiscussionsBinaryResponsePorts.set(requestId, port);
             }
             port.postMessage(JSON.stringify({ kind: 'ready', requestId: requestId }));
           });
@@ -1149,7 +1149,7 @@ document.close();
       final origin = requestUri.origin;
       await controller.postWebMessage(
         message: WebMessage(
-          data: '__fluxdo:body:$requestId',
+          data: '__unityDiscussions:body:$requestId',
           ports: [channel.port2],
         ),
         targetOrigin: WebUri(origin),
@@ -1175,7 +1175,7 @@ document.close();
         requestId: requestId,
       );
 
-      return 'fetchOptions.body = window.__fluxdoTakeRequestBody(${jsonEncode(requestId)});';
+      return 'fetchOptions.body = window.__unityDiscussionsTakeRequestBody(${jsonEncode(requestId)});';
     } catch (e) {
       if (!transferStarted) {
         debugPrint(
@@ -1211,38 +1211,38 @@ document.close();
     await controller.evaluateJavascript(
       source: '''
         (function() {
-          if (window.__fluxdoRequestBodyBridgeInstalled) return;
-          window.__fluxdoRequestBodyBridgeInstalled = true;
-          window.__fluxdoRequestBodyTransfers = new Map();
+          if (window.__unityDiscussionsRequestBodyBridgeInstalled) return;
+          window.__unityDiscussionsRequestBodyBridgeInstalled = true;
+          window.__unityDiscussionsRequestBodyTransfers = new Map();
 
           function ensureState(requestId) {
-            var state = window.__fluxdoRequestBodyTransfers.get(requestId);
+            var state = window.__unityDiscussionsRequestBodyTransfers.get(requestId);
             if (!state) {
               state = {
                 chunks: [],
                 body: null
               };
-              window.__fluxdoRequestBodyTransfers.set(requestId, state);
+              window.__unityDiscussionsRequestBodyTransfers.set(requestId, state);
             }
             return state;
           }
 
-          window.__fluxdoTakeRequestBody = function(requestId) {
-            var state = window.__fluxdoRequestBodyTransfers.get(requestId);
+          window.__unityDiscussionsTakeRequestBody = function(requestId) {
+            var state = window.__unityDiscussionsRequestBodyTransfers.get(requestId);
             if (!state || state.body === null) {
               throw new Error('Request body not ready for request ' + requestId);
             }
             var body = state.body;
-            window.__fluxdoRequestBodyTransfers.delete(requestId);
+            window.__unityDiscussionsRequestBodyTransfers.delete(requestId);
             return body;
           };
 
           window.addEventListener('message', function(event) {
-            if (typeof event.data !== 'string' || !event.data.startsWith('__fluxdo:body:')) {
+            if (typeof event.data !== 'string' || !event.data.startsWith('__unityDiscussions:body:')) {
               return;
             }
 
-            var requestId = event.data.substring('__fluxdo:body:'.length);
+            var requestId = event.data.substring('__unityDiscussions:body:'.length);
             var port = event.ports && event.ports[0];
             if (!port) return;
 
@@ -1503,7 +1503,7 @@ document.close();
     try {
       await controller.evaluateJavascript(
         source:
-            'if (window.__fluxdoAbortFetch) window.__fluxdoAbortFetch(${jsonEncode(requestId)});',
+            'if (window.__unityDiscussionsAbortFetch) window.__unityDiscussionsAbortFetch(${jsonEncode(requestId)});',
       );
     } catch (e) {
       debugPrint('[WebViewAdapter] Abort fetch failed: $e');

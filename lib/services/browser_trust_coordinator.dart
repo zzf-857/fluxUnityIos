@@ -838,8 +838,8 @@ document.close();
 
   String get _preloadedSnapshotScript => '''
 (function() {
-  if (window.__fluxdoPreloadedSnapshotInstalled) return;
-  window.__fluxdoPreloadedSnapshotInstalled = true;
+  if (window.__unityDiscussionsPreloadedSnapshotInstalled) return;
+  window.__unityDiscussionsPreloadedSnapshotInstalled = true;
 
   function capture() {
     var el = document.querySelector('#data-preloaded, [data-preloaded]');

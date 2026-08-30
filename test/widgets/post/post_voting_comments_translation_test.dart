@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/l10n/slang/strings.g.dart';
-import 'package:fluxdo/models/topic.dart';
-import 'package:fluxdo/providers/ai_translation_provider.dart';
-import 'package:fluxdo/providers/theme_provider.dart';
-import 'package:fluxdo/services/ai_translation_service.dart';
-import 'package:fluxdo/widgets/post/post_item/widgets/post_voting_comments_view.dart';
+import 'package:unity_discussions/l10n/slang/strings.g.dart';
+import 'package:unity_discussions/models/topic.dart';
+import 'package:unity_discussions/providers/ai_translation_provider.dart';
+import 'package:unity_discussions/providers/theme_provider.dart';
+import 'package:unity_discussions/services/ai_translation_service.dart';
+import 'package:unity_discussions/widgets/post/post_item/widgets/post_voting_comments_view.dart';
 import 'package:fluxdo_render/fluxdo_render.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

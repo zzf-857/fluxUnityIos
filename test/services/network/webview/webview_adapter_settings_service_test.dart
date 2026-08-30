@@ -1,4 +1,4 @@
-import 'package:fluxdo/services/network/webview/webview_adapter_settings_service.dart';
+import 'package:unity_discussions/services/network/webview/webview_adapter_settings_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,17 +71,17 @@ void main() {
       service.enableSessionFallback();
 
       expect(
-        service.shouldUseWebView(Uri.parse('https://linux.do/latest.json')),
+        service.shouldUseWebView(Uri.parse('https://discussions.unity.com/latest.json')),
         true,
       );
       expect(
         service.shouldUseWebView(
-          Uri.parse('https://linux.do/message-bus/abc/poll'),
+          Uri.parse('https://discussions.unity.com/message-bus/abc/poll'),
         ),
         false,
       );
       expect(
-        service.shouldUseWebView(Uri.parse('https://cdn.linux.do/image.png')),
+        service.shouldUseWebView(Uri.parse('https://cdn.unity.com/image.png')),
         false,
       );
     });

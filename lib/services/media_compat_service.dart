@@ -14,7 +14,7 @@ import '../utils/webm_opus_to_caf.dart';
 
 /// 「改名上传」媒体兼容服务。
 ///
-/// linux.do 等站点用扩展名白名单限制上传类型,用户常把 mp4/mp3 改后缀
+/// 一些 Discourse 站点用扩展名白名单限制上传类型，用户可能把 mp4/mp3 改后缀
 /// (如 `.xz`)绕过 —— 文件内容是合法媒体,但 URL 扩展名与 CDN 返回的
 /// Content-Type(application/x-xz + attachment)全是错的。
 ///

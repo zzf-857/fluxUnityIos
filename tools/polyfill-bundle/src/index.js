@@ -4,7 +4,7 @@
 // 早就因 document.head=null 崩了。banner 才是 bundle 最顶部的"真"入口。
 
 // es-module-shims: 给 Safari < 16.4 polyfill import maps + 现代 module 加载。
-// 必须放最前 —— linux.do 用 <script type="importmap"> 加 <script type="module">
+// 必须放最前 —— 部分 Discourse 站点用 <script type="importmap"> 加 <script type="module">
 // 加载 vendor / discourse 主 bundle，iOS 15.7 不识别 importmap，bare specifier
 // (import "ember-source" 之类) 无法 resolve，整个 Ember app 起不来。
 // es-module-shims 通过 fetch + 重写 import + Blob URL 接管。

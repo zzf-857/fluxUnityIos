@@ -85,7 +85,7 @@ class WindowsCertTrustService {
     try {
       final tempDir = await getTemporaryDirectory();
       tempFile = File(
-        '${tempDir.path}${Platform.pathSeparator}fluxdo_doh_ca.crt',
+        '${tempDir.path}${Platform.pathSeparator}unity_discussions_doh_ca.crt',
       );
       await tempFile.writeAsString(pem);
       final result = await Process.run('certutil', [

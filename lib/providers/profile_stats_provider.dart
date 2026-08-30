@@ -35,33 +35,22 @@ class ProfileStatsConfigNotifier extends Notifier<ProfileStatsConfig> {
     update(state.copyWith(columnsPerRow: columns));
   }
 
-  void setDataSource(StatsDataSource source) {
-    // 切换数据源时，自动移除不兼容的统计项
-    final compatible = state.enabledStats
-        .where((s) => isStatCompatible(s, source))
-        .toList();
-    update(state.copyWith(
-      dataSource: source,
-      enabledStats: compatible,
-    ));
-  }
-
   void setEnabledStats(List<ProfileStatType> stats) {
     update(state.copyWith(enabledStats: stats));
   }
 
   void addStat(ProfileStatType stat) {
     if (!state.enabledStats.contains(stat)) {
-      update(state.copyWith(
-        enabledStats: [...state.enabledStats, stat],
-      ));
+      update(state.copyWith(enabledStats: [...state.enabledStats, stat]));
     }
   }
 
   void removeStat(ProfileStatType stat) {
-    update(state.copyWith(
-      enabledStats: state.enabledStats.where((s) => s != stat).toList(),
-    ));
+    update(
+      state.copyWith(
+        enabledStats: state.enabledStats.where((s) => s != stat).toList(),
+      ),
+    );
   }
 
   void reorderStats(int oldIndex, int newIndex) {
@@ -84,5 +73,5 @@ class ProfileStatsConfigNotifier extends Notifier<ProfileStatsConfig> {
 
 final profileStatsConfigProvider =
     NotifierProvider<ProfileStatsConfigNotifier, ProfileStatsConfig>(
-  ProfileStatsConfigNotifier.new,
-);
+      ProfileStatsConfigNotifier.new,
+    );

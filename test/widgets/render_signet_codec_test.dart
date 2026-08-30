@@ -1,4 +1,4 @@
-import 'package:fluxdo/widgets/render_signet/render_signet_codec.dart';
+import 'package:unity_discussions/widgets/render_signet/render_signet_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

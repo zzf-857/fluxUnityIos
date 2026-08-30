@@ -65,7 +65,9 @@ class PerDeviceCertService {
     return true;
   }
 
-  static const _profileChannel = MethodChannel('com.fluxdo/profile_install');
+  static const _profileChannel = MethodChannel(
+    'com.lilking.unitydiscussions/profile_install',
+  );
 
   /// 通过原生层安装描述文件
   ///
@@ -130,7 +132,8 @@ class PerDeviceCertService {
   /// 生成 .mobileconfig XML
   String _buildMobileConfig(String certPem) {
     // 从 PEM 中提取 base64 编码的证书数据
-    final lines = certPem.split('\n')
+    final lines = certPem
+        .split('\n')
         .where((line) => !line.startsWith('-----') && line.trim().isNotEmpty)
         .join('');
 
@@ -150,7 +153,7 @@ class PerDeviceCertService {
             <key>PayloadDisplayName</key>
             <string>DOH Proxy CA</string>
             <key>PayloadIdentifier</key>
-            <string>com.fluxdo.doh-proxy-ca.cert</string>
+            <string>com.lilking.unitydiscussions.doh-proxy-ca.cert</string>
             <key>PayloadType</key>
             <string>com.apple.security.root</string>
             <key>PayloadUUID</key>
@@ -164,7 +167,7 @@ class PerDeviceCertService {
     <key>PayloadDisplayName</key>
     <string>DOH Proxy CA</string>
     <key>PayloadIdentifier</key>
-    <string>com.fluxdo.doh-proxy-ca</string>
+    <string>com.lilking.unitydiscussions.doh-proxy-ca</string>
     <key>PayloadRemovalDisallowed</key>
     <false/>
     <key>PayloadType</key>

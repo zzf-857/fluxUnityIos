@@ -22,7 +22,8 @@ class SecretScope {
 
 /// 类型化的安全存储 Key。
 ///
-/// 新 Key 统一使用 `fluxdo:{namespace}:{account}:v{version}:{name}` 格式。
+/// 新 Key 统一使用
+/// `unity_discussions:{namespace}:{account}:v{version}:{name}` 格式。
 /// [legacyKeys] 用于从历史 SecureStorage 原始 Key 自动迁移。
 class SecretKey {
   const SecretKey({
@@ -65,7 +66,7 @@ String _buildStoragePrefix({required String namespace, String? accountId}) {
   final encodedAccount = accountId == null
       ? 'device'
       : Uri.encodeComponent(accountId);
-  return 'fluxdo:$encodedNamespace:$encodedAccount:';
+  return 'unity_discussions:$encodedNamespace:$encodedAccount:';
 }
 
 abstract interface class SecretStore {

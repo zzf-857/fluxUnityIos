@@ -16,14 +16,17 @@ import 'raw_cookie_writer_fallback.dart';
 /// `docs/cookie-sync-design-v0.4.0.md` §5.4）。
 ///
 /// 平台支持矩阵:
-/// - Android / iOS / macOS: native method channel `com.fluxdo/raw_cookie`
+/// - Android / iOS / macOS: native method channel
+///   `com.lilking.unitydiscussions/raw_cookie`
 /// - Windows / Linux: Dart 层 [RawCookieWriterFallback] 包装
 ///   flutter_inappwebview 的 CookieManager (无需 native)
 class RawCookieWriter {
   RawCookieWriter._();
   static final instance = RawCookieWriter._();
 
-  static const _channel = MethodChannel('com.fluxdo/raw_cookie');
+  static const _channel = MethodChannel(
+    'com.lilking.unitydiscussions/raw_cookie',
+  );
   static const _sharedStorageIsolatedCookieNames = {
     'cf_clearance',
     '_t',
@@ -42,7 +45,7 @@ class RawCookieWriter {
 
   /// 通过原始 Set-Cookie 头字符串写入 cookie。
   ///
-  /// [url] — cookie 所属的 URL（如 `https://linux.do`）
+  /// [url] — cookie 所属的 URL（如 `https://discussions.unity.com`）
   /// [rawSetCookie] — 原始 Set-Cookie 头（如 `_t=xxx; path=/; secure; httponly`）
   ///
   /// 各平台实现：

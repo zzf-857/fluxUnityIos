@@ -8,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 做成运行时开关、**默认关闭**:
 ///
 /// 关闭时 [WebViewSettings.compatPolyfillScripts] 会在 polyfill 之前抢先注入
-/// `window.__fluxdoErudaInited = true`, 利用 bundle 内 eruda-init 的
-/// `if (window.__fluxdoErudaInited) return` guard 让其跳过 init —— 纯 dart
+/// `window.__unityDiscussionsErudaInited = true`, 利用 bundle 内 eruda-init 的
+/// `if (window.__unityDiscussionsErudaInited) return` guard 让其跳过 init —— 纯 dart
 /// 控制, 不需要改 / 重打包 bundle。
 ///
 /// 主要用途: 在页面内直接查看网络 / 控制台 / 元素 / 资源等, 无需外部调试器。

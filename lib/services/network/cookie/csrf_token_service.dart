@@ -9,6 +9,7 @@ import '../interceptors/cf_challenge_interceptor.dart';
 import 'app_cookie_manager.dart';
 import 'cookie_jar_service.dart';
 import '../../storage/resilient_secure_storage.dart';
+import '../../storage/secret_store.dart';
 
 /// Cookie 同步服务
 /// 管理 CSRF token，支持自动刷新（对齐 Discourse 官方前端策略）
@@ -17,7 +18,12 @@ class CsrfTokenService {
   factory CsrfTokenService() => _instance;
   CsrfTokenService._internal();
 
-  static const String _csrfTokenKey = 'linux_do_csrf_token';
+  static const SecretKey _csrfTokenKey = SecretKey(
+    namespace: 'auth',
+    name: 'csrf_token',
+    fallbackPolicy: SecretFallbackPolicy.memoryOnly,
+    legacyKeys: ['linux_do_csrf_token'],
+  );
 
   final ResilientSecureStorage _storage = ResilientSecureStorage();
 
@@ -31,7 +37,7 @@ class CsrfTokenService {
 
   /// 初始化：从本地存储恢复 CSRF token
   Future<void> init() async {
-    final raw = await _storage.read(key: _csrfTokenKey);
+    final raw = await _storage.readSecret(_csrfTokenKey);
     if (raw != null && raw.isNotEmpty) {
       _csrfToken = raw;
     }
@@ -40,13 +46,13 @@ class CsrfTokenService {
   void setCsrfToken(String? token) {
     if (token == null || token.isEmpty) return;
     _csrfToken = token;
-    unawaited(_storage.write(key: _csrfTokenKey, value: token));
+    unawaited(_storage.writeSecret(_csrfTokenKey, token));
   }
 
   /// 清空 CSRF token（BAD CSRF 时调用，下次 POST 前会自动刷新）
   void clearCsrfToken() {
     _csrfToken = null;
-    unawaited(_storage.delete(key: _csrfTokenKey));
+    unawaited(_storage.deleteSecret(_csrfTokenKey));
   }
 
   /// 从主站 /session/csrf 获取新的 CSRF token
@@ -174,6 +180,6 @@ class CsrfTokenService {
   /// 重置（登出时调用）
   Future<void> reset() async {
     _csrfToken = null;
-    await _storage.delete(key: _csrfTokenKey);
+    await _storage.deleteSecret(_csrfTokenKey);
   }
 }

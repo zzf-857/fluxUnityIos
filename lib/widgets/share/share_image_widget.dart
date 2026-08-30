@@ -147,7 +147,7 @@ class ShareImageWidget extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
         Text(
-          'LINUX DO',
+          'UNITY DISCUSSIONS',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,

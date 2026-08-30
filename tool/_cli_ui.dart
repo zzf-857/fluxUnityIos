@@ -344,11 +344,11 @@ Future<String?> _readLineViaShell(String prompt) async {
   try {
     replyFile = File(
       '${Directory.systemTemp.path}${Platform.pathSeparator}'
-      'fluxdo_cli_prompt_${pid}_${DateTime.now().microsecondsSinceEpoch}.txt',
+      'unity_discussions_cli_prompt_${pid}_${DateTime.now().microsecondsSinceEpoch}.txt',
     );
     final environment = Map<String, String>.from(Platform.environment)
-      ..['FLUXDO_CLI_PROMPT'] = prompt
-      ..['FLUXDO_CLI_REPLY_FILE'] = replyFile.path;
+      ..['UNITY_DISCUSSIONS_CLI_PROMPT'] = prompt
+      ..['UNITY_DISCUSSIONS_CLI_REPLY_FILE'] = replyFile.path;
 
     final executable = Platform.isWindows ? 'powershell' : 'sh';
     final arguments = Platform.isWindows
@@ -356,13 +356,13 @@ Future<String?> _readLineViaShell(String prompt) async {
             '-NoLogo',
             '-NoProfile',
             '-Command',
-            r"$reply = Read-Host $env:FLUXDO_CLI_PROMPT; if ($null -eq $reply) { exit 2 }; Set-Content -LiteralPath $env:FLUXDO_CLI_REPLY_FILE -NoNewline -Value $reply; exit 0",
+            r"$reply = Read-Host $env:UNITY_DISCUSSIONS_CLI_PROMPT; if ($null -eq $reply) { exit 2 }; Set-Content -LiteralPath $env:UNITY_DISCUSSIONS_CLI_REPLY_FILE -NoNewline -Value $reply; exit 0",
           ]
         : [
             '-c',
-            r'printf "%s" "$FLUXDO_CLI_PROMPT" > /dev/tty; '
+            r'printf "%s" "$UNITY_DISCUSSIONS_CLI_PROMPT" > /dev/tty; '
                 r'IFS= read -r reply < /dev/tty || exit 2; '
-                r'printf "%s" "$reply" > "$FLUXDO_CLI_REPLY_FILE"',
+                r'printf "%s" "$reply" > "$UNITY_DISCUSSIONS_CLI_REPLY_FILE"',
           ];
 
     final process = await Process.start(
@@ -455,14 +455,16 @@ bool _isDumbTerminal() =>
     Platform.environment['TERM']?.trim().toLowerCase() == 'dumb';
 
 bool _forcePlainUi() {
-  final value = Platform.environment['FLUXDO_CLI_FORCE_PLAIN']?.trim().toLowerCase();
+  final value = Platform.environment['UNITY_DISCUSSIONS_CLI_FORCE_PLAIN']
+      ?.trim()
+      .toLowerCase();
   return value == '1' || value == 'true' || value == 'yes';
 }
 
 List<String> _loadScriptedPromptAnswers() {
   final raw =
-      Platform.environment['FLUXDO_CLI_TEST_INPUTS']?.trim() ??
-      Platform.environment['FLUXDO_RELEASE_TEST_INPUTS']?.trim();
+      Platform.environment['UNITY_DISCUSSIONS_CLI_TEST_INPUTS']?.trim() ??
+      Platform.environment['UNITY_DISCUSSIONS_RELEASE_TEST_INPUTS']?.trim();
   if (raw == null || raw.isEmpty) {
     return <String>[];
   }

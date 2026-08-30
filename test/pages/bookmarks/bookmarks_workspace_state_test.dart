@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluxdo/pages/bookmarks/bookmarks_models.dart';
+import 'package:unity_discussions/pages/bookmarks/bookmarks_models.dart';
 
 void main() {
   test('首次进入工作区时只有固定书签标签', () {
@@ -12,13 +12,13 @@ void main() {
   test('打开话题会新增标签并激活', () {
     final state = const BookmarksWorkspaceState().openTopicTab(
       topicId: 42,
-      title: 'FluxDO',
+      title: 'Unity Discussions',
       scrollToPostNumber: 7,
     );
 
     expect(state.topicTabs, hasLength(1));
     expect(state.activeTabId, BookmarksWorkspaceState.topicTabId(42));
-    expect(state.activeTopicTab?.title, 'FluxDO');
+    expect(state.activeTopicTab?.title, 'Unity Discussions');
     expect(state.activeTopicTab?.scrollToPostNumber, 7);
     expect(state.activeTopicTab?.instanceId, isNotEmpty);
   });
@@ -26,13 +26,13 @@ void main() {
   test('重复打开同一话题会复用标签并更新滚动目标', () {
     final opened = const BookmarksWorkspaceState().openTopicTab(
       topicId: 42,
-      title: 'FluxDO',
+      title: 'Unity Discussions',
       scrollToPostNumber: 7,
     );
 
     final reopened = opened.openTopicTab(
       topicId: 42,
-      title: 'FluxDO',
+      title: 'Unity Discussions',
       scrollToPostNumber: 18,
     );
 
@@ -123,10 +123,18 @@ void main() {
     final overflowed = state.openTopicTab(topicId: 11, title: 'T11');
 
     expect(overflowed.topicTabs, hasLength(10));
-    expect(
-      overflowed.topicTabs.map((tab) => tab.topicId),
-      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    );
+    expect(overflowed.topicTabs.map((tab) => tab.topicId), [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+    ]);
     expect(overflowed.activeTabId, BookmarksWorkspaceState.topicTabId(11));
   });
 
@@ -137,23 +145,31 @@ void main() {
     }
     state = state.activateBookmarksTab();
 
-    final overflowed = state.openTopicTabInBackground(topicId: 11, title: 'T11');
+    final overflowed = state.openTopicTabInBackground(
+      topicId: 11,
+      title: 'T11',
+    );
 
     expect(overflowed.topicTabs, hasLength(10));
-    expect(
-      overflowed.topicTabs.map((tab) => tab.topicId),
-      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    );
-    expect(
-      overflowed.activeTabId,
-      BookmarksWorkspaceState.bookmarksTabId,
-    );
+    expect(overflowed.topicTabs.map((tab) => tab.topicId), [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+    ]);
+    expect(overflowed.activeTabId, BookmarksWorkspaceState.bookmarksTabId);
   });
 
   test('打开书签话题时会保留并更新书签上下文', () {
     final opened = const BookmarksWorkspaceState().openTopicTab(
       topicId: 42,
-      title: 'FluxDO',
+      title: 'Unity Discussions',
       scrollToPostNumber: 7,
       bookmarkId: 101,
       bookmarkName: 'draft',
@@ -166,7 +182,7 @@ void main() {
 
     final reopened = opened.openTopicTab(
       topicId: 42,
-      title: 'FluxDO',
+      title: 'Unity Discussions',
       scrollToPostNumber: 8,
       bookmarkId: 202,
       bookmarkName: 'updated',

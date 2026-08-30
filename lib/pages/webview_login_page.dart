@@ -144,9 +144,7 @@ class _WebViewLoginPageState extends ConsumerState<WebViewLoginPage> {
       body: Column(
         children: [
           if (_isLoading || _isCompletingLogin)
-            M3eLinearProgress(
-              value: _isCompletingLogin ? null : _progress,
-            ),
+            M3eLinearProgress(value: _isCompletingLogin ? null : _progress),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -254,7 +252,7 @@ class _WebViewLoginPageState extends ConsumerState<WebViewLoginPage> {
                         if (Platform.isAndroid) {
                           WidgetsBinding.instance.addPostFrameCallback((_) {
                             const MethodChannel(
-                              'com.fluxdo/webauthn',
+                              'com.lilking.unitydiscussions/webauthn',
                             ).invokeMethod('enableWebAuthentication');
                           });
                         }

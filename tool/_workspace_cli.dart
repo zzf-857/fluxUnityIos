@@ -4,14 +4,16 @@ String get workspaceRootPath => _workspaceRootPath;
 
 String get flutterExecutable =>
     _readNonBlankEnv('FLUTTER_BIN') ??
-    _resolveFlutterExecutableFromHome(_readNonBlankEnv('FLUXDO_FLUTTER_HOME')) ??
+    _resolveFlutterExecutableFromHome(
+      _readNonBlankEnv('UNITY_DISCUSSIONS_FLUTTER_HOME'),
+    ) ??
     _resolveFlutterExecutableFromHome(_readNonBlankEnv('FLUTTER_ROOT')) ??
     _resolveFlutterExecutableFromHome(_flutterHomeFromDartExecutable()) ??
     _resolveFlutterExecutableFromHome(_flutterHomeFromIdeaDartSdk()) ??
     (Platform.isWindows ? 'flutter.bat' : 'flutter');
 
 String get toolingStampPath =>
-    '.dart_tool${Platform.pathSeparator}fluxdo_tooling${Platform.pathSeparator}pubspec.stamp';
+    '.dart_tool${Platform.pathSeparator}unity_discussions_tooling${Platform.pathSeparator}pubspec.stamp';
 
 final String _workspaceRootPath = _resolveWorkspaceRootPath();
 
@@ -139,7 +141,7 @@ Future<AndroidJavaRuntime?> resolveAndroidJavaRuntime() async {
 
 Iterable<_AndroidJavaCandidate> _androidJavaHomeCandidates() sync* {
   for (final environmentKey in const [
-    'FLUXDO_ANDROID_JAVA_HOME',
+    'UNITY_DISCUSSIONS_ANDROID_JAVA_HOME',
     'ANDROID_STUDIO_JDK',
     'STUDIO_JDK',
     'JAVA21_HOME',

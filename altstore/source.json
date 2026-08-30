@@ -1,13 +1,13 @@
 {
-  "name": "FluxDO Source",
-  "identifier": "com.github.lingyan000.fluxdo.AltStore",
+  "name": "Unity Discussions Source",
+  "identifier": "com.lilking.unitydiscussions.altstore",
   "apps": [
     {
-      "name": "FluxDO",
-      "bundleIdentifier": "com.github.lingyan000.fluxdo",
-      "developerName": "lingyan000",
-      "localizedDescription": "A third-party client for LINUX DO community.",
-      "iconURL": "https://lingyan000.github.io/fluxdo/icon.png",
+      "name": "Unity Discussions",
+      "bundleIdentifier": "com.lilking.unitydiscussions",
+      "developerName": "LilKing",
+      "localizedDescription": "A third-party client for the Unity Discussions community.",
+      "iconURL": "https://raw.githubusercontent.com/zzf-857/fluxUnityIos/main/web/icons/Icon-512.png",
       "versions": []
     }
   ]

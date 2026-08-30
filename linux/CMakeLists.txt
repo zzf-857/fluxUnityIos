@@ -4,10 +4,10 @@ project(runner LANGUAGES CXX)
 
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
-set(BINARY_NAME "fluxdo")
+set(BINARY_NAME "unity_discussions")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.github.lingyan000.fluxdo")
+set(APPLICATION_ID "com.lilking.unitydiscussions")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -55,11 +55,11 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
 
 # Allow offline Flatpak builds to provide a vendored nlohmann_json checkout.
-set(FLUXDO_VENDORED_NLOHMANN_JSON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/nlohmann_json")
-if(EXISTS "${FLUXDO_VENDORED_NLOHMANN_JSON_DIR}/CMakeLists.txt")
+set(UNITY_DISCUSSIONS_VENDORED_NLOHMANN_JSON_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/nlohmann_json")
+if(EXISTS "${UNITY_DISCUSSIONS_VENDORED_NLOHMANN_JSON_DIR}/CMakeLists.txt")
   set(
     FETCHCONTENT_SOURCE_DIR_NLOHMANN_JSON
-    "${FLUXDO_VENDORED_NLOHMANN_JSON_DIR}"
+    "${UNITY_DISCUSSIONS_VENDORED_NLOHMANN_JSON_DIR}"
     CACHE PATH "Vendored nlohmann_json source for Linux plugin builds" FORCE
   )
 endif()
@@ -154,8 +154,13 @@ if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
 endif()
 
 # Install .desktop file for URL scheme handling
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/fluxdo.desktop"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/runner/unity_discussions.desktop"
   DESTINATION "${CMAKE_INSTALL_PREFIX}/share/applications"
+  COMPONENT Runtime)
+
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../web/icons/Icon-512.png"
+  DESTINATION "${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/512x512/apps"
+  RENAME "com.lilking.unitydiscussions.png"
   COMPONENT Runtime)
 
 # === 媒体压缩:随包分发 ffmpeg(构建期下载,开发机缓存一次)===

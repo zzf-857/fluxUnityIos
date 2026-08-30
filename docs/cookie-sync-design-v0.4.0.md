@@ -200,27 +200,27 @@
 
 **设计含义**：
 - Sentinel 选 winner 时优先选 host-only 变体（与服务器规范形式一致）
-- 跨子域 SSO（如 `connect.linux.do`）的处理走独立通道，不与 `_t` 主路径耦合
+- 跨子域 SSO（如 `auth.community.example`）的处理走独立通道，不与 `_t` 主路径耦合
 - 重写 winner 时使用 host-only 形式
 
 #### 3.5.1 跨子域 SSO 的 cookie 隔离
 
-Discourse 在主域和子域（例如 `linux.do` + `connect.linux.do`）可能各自下发同名 cookie（如 `_t`）。
+Discourse 在主域和子域（例如 `community.example` + `auth.community.example`）可能各自下发同名 cookie（如 `_t`）。
 
 按 RFC 6265bis cookie identity 4 元组（§1.3）：
-- `_t @ linux.do (host-only)` 和 `_t @ connect.linux.do (host-only)` 是**两条独立的 cookie**
+- `_t @ community.example (host-only)` 和 `_t @ auth.community.example (host-only)` 是**两条独立的 cookie**
 - 它们各自有独立的生命周期，互不干扰
 - 浏览器按请求 URL 的 host 匹配，host-only cookie 不跨子域发送
 
 **设计含义**：
 
 - Sentinel 的 sweep 按 `(url.host, name)` 维度独立维护，不跨 host 互相影响
-- `connect.linux.do` 上的 `_t` 多变体由 `Sentinel.sweep("https://connect.linux.do/", "_t")` 处理
-- `linux.do` 上的 `_t` 多变体由 `Sentinel.sweep("https://linux.do/", "_t")` 处理
+- `auth.community.example` 上的 `_t` 多变体由 `Sentinel.sweep("https://auth.community.example/", "_t")` 处理
+- `community.example` 上的 `_t` 多变体由 `Sentinel.sweep("https://community.example/", "_t")` 处理
 - 两个调用进入不同的 lock（key 为 `host|name`），可并行执行
 - jar 内部同样按 host 区分（jar 的 storageKey 已包含 normalizedDomain，见 [v0.3.0 文档](./cookie-sync-status.md#storagekey-设计说明)）
 
-**例外情况**：discourse-cookie-token-domain 插件会显式下发带 `Domain=.linux.do` 的额外 cookie。这种情况：
+**例外情况**：discourse-cookie-token-domain 插件会显式下发带 `Domain=.community.example` 的额外 cookie。这种情况：
 - 该 cookie 的 host-only-flag = false，与 host-only 版本属于不同 identity
 - Sentinel 视其为"非规范变体"，按 winner 规则可能保留也可能删除
 - `[选]` 本设计**不主动处理跨域 SSO cookie 的语义**，将其等同于普通 cookie 处理。如未来项目接入需要跨子域 SSO，需要扩展 Sentinel 增加 host-only-flag 区分维度（按 4 元组完整 identity）
@@ -698,22 +698,22 @@ Linux（WPE WebKit）原生 cookie API 较弱，且使用人群占比低。v0.4.
 `nukeAllVariants` 在 Android 上调用时，domain 候选列表由 Sentinel 构造：
 
 ```
-对 url = https://linux.do/ → name = "_t":
+对 url = https://community.example/ → name = "_t":
 
 domain 候选:
   - null            (host-only, 不传 Domain 属性)
-  - "linux.do"      (与 host 相同的显式 Domain)
-  - ".linux.do"     (RFC 旧式带前导点)
+  - "community.example"      (与 host 相同的显式 Domain)
+  - ".community.example"     (RFC 旧式带前导点)
   - "do"            (理论 registrable domain, 但 .do 是公共后缀, 跳过)
 
-对 url = https://connect.linux.do/ → name = "_t":
+对 url = https://auth.community.example/ → name = "_t":
 
 domain 候选:
   - null
-  - "connect.linux.do"
-  - ".connect.linux.do"
-  - "linux.do"        (父域)
-  - ".linux.do"       (父域带点)
+  - "auth.community.example"
+  - ".auth.community.example"
+  - "community.example"        (父域)
+  - ".community.example"       (父域带点)
 
 path 候选:
   - "/"                   (默认, 99% 场景)
@@ -722,7 +722,7 @@ path 候选:
 
 **依据**：
 - `[RFC]` Domain 属性的所有合法写法（host-only / 显式 host / 带前导点 / 父域）
-- `[项目]` Discourse 实际只用 host-only 和 `.linux.do` 两种
+- 当前实现需要同时处理 host-only 和显式父域两种 cookie
 
 ### 5.5 AppCookieManager 改造（核心改动）
 
@@ -1227,7 +1227,7 @@ final migrations = <Migration>[
 
 ### 11.4 DevTools service extensions (v0.4.0 已实现)
 
-通过 `dart:developer.registerExtension` 暴露 6 类 `ext.fluxdo.cookie.*`
+通过 `dart:developer.registerExtension` 暴露 6 类 `ext.unity_discussions.cookie.*`
 供 Flutter DevTools Extension (位于 `extension/devtools/`, Phase 6b 计划)
 通过 vm_service 调用。
 
@@ -1238,14 +1238,14 @@ final migrations = <Migration>[
 
 | service extension | 用途 | 参数 |
 |-------------------|------|------|
-| `ext.fluxdo.cookie.dump` | 完整快照 (jar / WV / Priming / 变体数) | `url` (可选) |
-| `ext.fluxdo.cookie.sweep` | 手动触发 sweep | `url` `name` `intent` (可选, ensureUnique/delete) |
-| `ext.fluxdo.cookie.nuclearReset` | 手动触发 Nuclear Reset | `url` (可选) |
-| `ext.fluxdo.cookie.invalidatePriming` | 强制 Priming 重新执行 | 无 |
-| `ext.fluxdo.cookie.config` | 当前配置 / 状态查询 | 无 |
-| `ext.fluxdo.cookie.criticalNames` | critical cookie 名集合 | 无 |
+| `ext.unity_discussions.cookie.dump` | 完整快照 (jar / WV / Priming / 变体数) | `url` (可选) |
+| `ext.unity_discussions.cookie.sweep` | 手动触发 sweep | `url` `name` `intent` (可选, ensureUnique/delete) |
+| `ext.unity_discussions.cookie.nuclearReset` | 手动触发 Nuclear Reset | `url` (可选) |
+| `ext.unity_discussions.cookie.invalidatePriming` | 强制 Priming 重新执行 | 无 |
+| `ext.unity_discussions.cookie.config` | 当前配置 / 状态查询 | 无 |
+| `ext.unity_discussions.cookie.criticalNames` | critical cookie 名集合 | 无 |
 
-**事件桥接**: 通过 `developer.postEvent('fluxdo.cookie.sweepEvent', payload)`
+**事件桥接**: 通过 `developer.postEvent('unity_discussions.cookie.sweepEvent', payload)`
 推送 SweepEvent 给 DevTool。DevTool 通过 `eventStream.where(...)` 监听。
 事件类型: `SweepInvoked` / `SweepCompleted` / `SweepCancelled`。
 
@@ -1258,7 +1258,7 @@ final migrations = <Migration>[
 UI: 3 个 tab
 - **Overview**: jar / WV cookie 双视图 + Priming 状态 + critical 变体数实时告警
   (默认 5s 自动刷新, 支持 raw JSON toggle)
-- **Events**: 实时订阅 `fluxdo.cookie.sweepEvent`, 保留最近 200 条
+- **Events**: 实时订阅 `unity_discussions.cookie.sweepEvent`, 保留最近 200 条
   (按事件类型过滤, 点击查看 raw payload)
 - **Actions**: 手动 sweep (含 intent 选择) / Nuclear Reset / Invalidate Priming
   (含 last result 显示)

@@ -3,5 +3,5 @@ documentation: https://docs.flutter.dev/tools/devtools/extensions#configure-exte
 extensions:
   - provider: true
   - hive_ce: true
-  - fluxdo_cookie_devtools: true
+  - unity_discussions_cookie_devtools: true
   - shared_preferences: true

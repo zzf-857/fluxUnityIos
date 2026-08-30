@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "pillow"]
 # ///
-"""FluxDO 屏幕标识印记提取工具。
+"""Unity Discussions 屏幕标识印记提取工具。
 
 从外流的捕获帧(PNG/JPEG)中提取嵌入的用户 id。编码结构与几何常量
 必须与 lib/widgets/render_signet/render_signet_codec.dart 保持一致:
@@ -709,7 +709,7 @@ def self_test() -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="FluxDO 屏幕标识印记提取")
+    ap = argparse.ArgumentParser(description="Unity Discussions 屏幕标识印记提取")
     ap.add_argument("image", nargs="?", help="捕获帧路径(PNG/JPEG)")
     ap.add_argument("--dpr", type=float, help="已知设备像素比时直接指定,跳过扫描")
     ap.add_argument("--self-test", action="store_true", help="合成捕获帧端到端自检")

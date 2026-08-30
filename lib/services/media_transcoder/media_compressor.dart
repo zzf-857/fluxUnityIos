@@ -14,7 +14,7 @@ import 'dart:math' as math;
 
 import 'media_transcoder.dart';
 
-/// 站点上传体积上限(linux.do 4MB)。
+/// 站点上传体积上限由服务端配置决定。
 const int kMaxMediaBytes = 4 * 1024 * 1024;
 
 /// 压缩目标(留 96KB 容器/元数据余量,脚本同款)。

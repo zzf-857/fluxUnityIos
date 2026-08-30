@@ -16,13 +16,13 @@ const context = vm.createContext({ console });
 vm.runInContext(await readFile(bundlePath, 'utf8'), context, {
   filename: 'discourse-cook.js',
 });
-const cookApi = context.__fluxdoCook;
-assert.ok(cookApi, '__fluxdoCook 全局未挂载');
+const cookApi = context.__unityDiscussionsCook;
+assert.ok(cookApi, '__unityDiscussionsCook 全局未挂载');
 
 const initData = {
   baseUri: '',
   siteSettings: {
-    // markdown 引擎开关（对齐 linux.do 常规配置）
+    // markdown 引擎开关（对齐 Unity Discussions 常规配置）
     enable_markdown_linkify: true,
     markdown_linkify_tlds: 'com|net|org|io|dev|me|do',
     enable_markdown_typographer: true,
@@ -196,8 +196,8 @@ const cases = [
   },
   {
     name: 'linkify 裸链接',
-    raw: '看看 https://linux.do/about 吧',
-    expects: ['<a href="https://linux.do/about"'],
+    raw: '看看 https://discussions.unity.com/about 吧',
+    expects: ['<a href="https://discussions.unity.com/about"'],
   },
   {
     name: 'html 注入被 sanitize',

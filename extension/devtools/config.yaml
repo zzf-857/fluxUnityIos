@@ -1,5 +1,5 @@
-name: fluxdo_cookie_devtools
-issueTracker: https://github.com/Lingyan000/fluxdo/issues
+name: unity_discussions_cookie_devtools
+issueTracker: https://github.com/zzf-857/fluxUnityIos/issues
 version: 0.4.0
 materialIconCodePoint: '0xe6c2'
 requiresConnection: true

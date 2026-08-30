@@ -92,7 +92,9 @@ class SystemSecretStore implements SecretStore {
   @override
   Future<SecretStoreAvailability> checkAvailability() async {
     try {
-      await _secureStorage.read(key: 'fluxdo:system:device:availability_probe');
+      await _secureStorage.read(
+        key: 'unity_discussions:system:device:availability_probe',
+      );
       return SecretStoreAvailability.available;
     } catch (_) {
       return SecretStoreAvailability.unavailable;

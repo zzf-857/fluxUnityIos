@@ -86,6 +86,8 @@ packages/paper_shaders/pubspec.lock
 
 # Firebase config (contains API keys)
 android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
 
 # Generated CA certificates (CI/local build auto-generates)
 assets/certs/proxy_ca.pem
@@ -93,6 +95,20 @@ android/app/src/main/res/raw/proxy_ca.der
 
 # Local Apple signing overrides
 apple/Local.xcconfig
+
+# Android 签名密钥(CI 由 secrets 下发,本地由开发者自备,一律不入库)
+# key.properties.template 是占位模板,需显式放行
+*.jks
+*.keystore
+android/key.properties
+!android/key.properties.template
+
+# Apple 签名证书与描述文件
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
 
 # L10n generated files
 lib/l10n/slang/

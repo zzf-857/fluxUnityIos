@@ -710,7 +710,7 @@ void _writeNativeStageStamp(
 }
 
 String _nativeStageStampPath(String target) =>
-    '.dart_tool/fluxdo_tooling/native/$target.stamp';
+    '.dart_tool/unity_discussions_tooling/native/$target.stamp';
 
 String _nativeStageStampContent(_BuildMode mode, {String? variantKey}) {
   final lines = <String>['mode=${mode.name}'];
