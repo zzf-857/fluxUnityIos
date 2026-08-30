@@ -170,10 +170,16 @@ Future<void> _pumpPage(WidgetTester tester) async {
   }
 }
 
-Finder _findBookmarkInList(String title) {
+/// 按 bookmarkId 定位列表里的书签卡。
+///
+/// 自绘卡(kUsePaintedTopicCard=true,默认)把标题画在 canvas 上而非
+/// 建 Text widget,`find.text('Alpha')` 在列表内必然找不到。卡片 key 由
+/// bookmarkTopicIdentity 生成,种子带 bookmarkId 时即 `bookmark:<id>`。
+/// 工作区标签栏仍是真 Text,继续用 [_findWorkspaceTab]。
+Finder _findBookmarkInList(int bookmarkId) {
   return find.descendant(
     of: find.byType(BookmarksListContent),
-    matching: find.text(title),
+    matching: find.byKey(ValueKey<String>('bookmark:$bookmarkId')),
   );
 }
 
@@ -210,7 +216,7 @@ void main() {
     expect(loaded, ['beta', 'image']);
     expect(suggestionRequests, isEmpty);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsOneWidget);
@@ -220,21 +226,24 @@ void main() {
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(find.text('Alpha'), findsNWidgets(2));
+    // 回到书签列表:卡片在列表里,工作区标签仍留着
+    expect(_findBookmarkInList(101), findsOneWidget);
+    expect(_findWorkspaceTab('Alpha'), findsOneWidget);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsOneWidget);
+    // 复用同一标签,没开出第二个
     expect(_findWorkspaceTab('Alpha'), findsOneWidget);
-    expect(find.text('Alpha'), findsOneWidget);
 
     await tester.tap(find.byIcon(Symbols.close_rounded));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsNothing);
     expect(_findWorkspaceTab('Alpha'), findsNothing);
-    expect(find.text('Alpha'), findsOneWidget);
+    // 关闭标签后回到书签页,卡片仍在
+    expect(_findBookmarkInList(101), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
@@ -259,7 +268,7 @@ void main() {
       find.byType(_BookmarksPageLifecycleHost),
     );
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(_findWorkspaceTab('Alpha'), findsOneWidget);
@@ -273,9 +282,9 @@ void main() {
 
     expect(_findWorkspaceTab('Alpha'), findsNothing);
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(find.text('Alpha'), findsOneWidget);
+    expect(_findBookmarkInList(101), findsOneWidget);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(_findWorkspaceTab('Alpha'), findsOneWidget);
@@ -288,7 +297,7 @@ void main() {
 
     expect(_findWorkspaceTab('Alpha'), findsNothing);
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(find.text('Alpha'), findsOneWidget);
+    expect(_findBookmarkInList(101), findsOneWidget);
   });
 
   testWidgets('打开书签话题时会把书签上下文传给工作区详情页', (tester) async {
@@ -328,7 +337,7 @@ void main() {
     );
     await _pumpPage(tester);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 bookmark:101 type:Post'), findsOneWidget);
@@ -353,7 +362,7 @@ void main() {
 
     expect(find.byType(BookmarksWorkspaceTabBar), findsNothing);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsOneWidget);
@@ -444,7 +453,7 @@ void main() {
     );
     await _pumpPage(tester);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsOneWidget);
@@ -456,7 +465,7 @@ void main() {
 
     expect(container.read(barVisibilityProvider), 1);
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(_findBookmarkInList('Alpha'), findsOneWidget);
+    expect(_findBookmarkInList(101), findsOneWidget);
     expect(
       find.byKey(const ValueKey('bookmark-workspace-mobile-title-bar')),
       findsNothing,
@@ -480,7 +489,7 @@ void main() {
     );
     await _pumpPage(tester);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     await tester.tap(
@@ -490,7 +499,7 @@ void main() {
 
     expect(container.read(barVisibilityProvider), 1);
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(_findBookmarkInList('Alpha'), findsOneWidget);
+    expect(_findBookmarkInList(101), findsOneWidget);
   });
 
   testWidgets('手机端重选底栏书签会回到书签列表', (tester) async {
@@ -510,7 +519,7 @@ void main() {
     );
     await _pumpPage(tester);
 
-    await tester.tap(_findBookmarkInList('Alpha'));
+    await tester.tap(_findBookmarkInList(101));
     await _pumpPage(tester);
 
     container.read(navActionBusProvider.notifier).state = const NavActionEvent(
@@ -521,7 +530,7 @@ void main() {
     await _pumpPage(tester);
 
     expect(find.text('detail:1 active:true'), findsNothing);
-    expect(_findBookmarkInList('Alpha'), findsOneWidget);
+    expect(_findBookmarkInList(101), findsOneWidget);
   });
 }
 

@@ -63,6 +63,10 @@ class _CardPrewarmScopeState<T> extends State<CardPrewarmScope<T>> {
 
   Object? _lastSignature;
 
+  /// 在途礼让定时器句柄。换代/dispose 时真正撤下 —— 只靠 [_generation]
+  /// 拦截任务体的话,timer 仍挂在事件循环上,widget 测试会报 pending timer。
+  IdleTaskHandle? _idleHandle;
+
   static const int _budgetMicros = 4000;
 
   /// 预热规模上限:TopicCardLayout 全局 LRU 上限 500(满了清一半),
@@ -83,11 +87,15 @@ class _CardPrewarmScopeState<T> extends State<CardPrewarmScope<T>> {
   @override
   void dispose() {
     _generation++;
+    _idleHandle?.cancel();
+    _idleHandle = null;
     super.dispose();
   }
 
   void _restart() {
     final generation = ++_generation;
+    // 上一代在途定时器立刻撤下,不留给事件循环
+    _idleHandle?.cancel();
     var index = 0;
     bool canceled() => !mounted || generation != _generation;
 
@@ -119,11 +127,11 @@ class _CardPrewarmScopeState<T> extends State<CardPrewarmScope<T>> {
       }
       _bakeGlyphs(baked);
       if (index < limit) {
-        scheduleIdleTask(step, isCanceled: canceled);
+        _idleHandle = scheduleIdleTask(step, isCanceled: canceled);
       }
     }
 
-    scheduleIdleTask(step, isCanceled: canceled);
+    _idleHandle = scheduleIdleTask(step, isCanceled: canceled);
   }
 
   /// 字形预烤:把本步新排版的段落离屏光栅化一次,字形提前进引擎

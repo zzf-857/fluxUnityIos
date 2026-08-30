@@ -250,13 +250,22 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
 
   /// 桌面端 Esc 关闭当前层:平行视界嵌入层走 onEmbeddedBack,普通路由
   /// maybePop —— 与 TopicDetailPage 的 closeOverlay 语义对齐。
-  late final ShortcutScopeBinding _shortcutScopeBinding = ShortcutScopeBinding(
-    ref: ref,
-    scope: widget.embeddedMode ? ShortcutScope.detail : ShortcutScope.context,
-    // 嵌入面板挂在 IndexedStack 常驻 tab 里:宿主不活跃时注册失效,
-    // 否则截胡其他 tab 的 ESC(见 TopicDetailPage 同注)。
-    enabled: () => !widget.embeddedMode || widget.parentActive,
-  );
+  ///
+  /// 只在 embeddedMode 且有 onEmbeddedBack 时才创建。**dispose 不能碰
+  /// getter**:`late final` 未初始化时读取会当场构造,而构造要 `ref.read`,
+  /// 此刻 element 已 unmount → riverpod 抛「Using ref when a widget is
+  /// about to or has been unmounted」。故用 [_shortcutBindingOrNull] 判空。
+  ShortcutScopeBinding? _shortcutBindingOrNull;
+
+  ShortcutScopeBinding get _shortcutScopeBinding =>
+      _shortcutBindingOrNull ??= ShortcutScopeBinding(
+        ref: ref,
+        scope:
+            widget.embeddedMode ? ShortcutScope.detail : ShortcutScope.context,
+        // 嵌入面板挂在 IndexedStack 常驻 tab 里:宿主不活跃时注册失效,
+        // 否则截胡其他 tab 的 ESC(见 TopicDetailPage 同注)。
+        enabled: () => !widget.embeddedMode || widget.parentActive,
+      );
 
   /// 全屏形态的 ESC 两段式(右栏开着=让分发落 detail scope 关右栏,
   /// 空了=maybePop 关整页),按右栏开合在 build 里动态同步。
@@ -305,7 +314,8 @@ class _UserProfilePageState extends ConsumerState<UserProfilePage>
 
   @override
   void dispose() {
-    _shortcutScopeBinding.disposeDeferred();
+    // 未创建过就没什么要注销的;走 getter 会在 unmount 后触发 ref.read
+    _shortcutBindingOrNull?.disposeDeferred();
     _standaloneEsc?.dispose();
     _tabController.dispose();
     _scrollController.dispose();

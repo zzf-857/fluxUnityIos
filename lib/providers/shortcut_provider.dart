@@ -375,10 +375,19 @@ class ShortcutScopeBinding {
     _registry.unregister(scope: scope, owner: _owner);
   }
 
+  /// 延后一帧注销:页面 dispose 时若立刻 unregister,同帧内接管的新页面
+  /// 尚未 register,会出现一帧「无人持有快捷键」的空档。
+  ///
+  /// 用 addPostFrameCallback 而非 `Future(...)`:后者建的是裸 microtask
+  /// 计时器,widget 测试里 dispose 后无人 drain,`flutter_test` 在用例末尾
+  /// 即报 `A Timer is still pending`。post-frame 回调由测试框架正常抽干。
+  /// (下方 ShortcutSurfaceBinding.disposeDeferred 一直是这个写法。)
   void disposeDeferred() {
     if (_disposed) return;
-    final disposeNow = dispose;
-    Future(disposeNow);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed) return;
+      dispose();
+    });
   }
 }
 
